@@ -511,7 +511,7 @@ $('dataBtn').onclick=()=>{modal(dataHTML());$('modal').querySelector('.box').cla
  $('rst').onclick=()=>{S=fresh();save();close();renderAll()}};
 
 let AC,muted=false;try{muted=localStorage.getItem('chinMute')==='1'}catch(e){}
-let NZ=null;
+let NZ=null,NZp=-1;
 function snd(type,arg){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,R=Math.random,pk=a=>a[(R()*a.length)|0];
  const tone=(f,st,dur,typ,vol,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=typ||'sine';o.frequency.setValueAtTime(f,t+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+st+dur);
   g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(vol||.1,t+st+.01);g.gain.exponentialRampToValueAtTime(.001,t+st+dur);o.connect(g).connect(AC.destination);o.start(t+st);o.stop(t+st+dur+.05)};
@@ -521,7 +521,7 @@ function snd(type,arg){if(muted)return;try{AC=AC||new (window.AudioContext||wind
  const arp=(fs,gap,dur,typ,vol)=>fs.forEach((f,i)=>tone(f,i*gap,dur,typ,vol));
  const P=[523,587,659,784,880,1047];
  const S2={
-  spawn:()=>{noise(0,.07,.045,'bandpass',2200+R()*1800,0,2);tone(pk([440,494,523,587]),0,.08,'triangle',.05,pk([620,660,740]))},
+  spawn:()=>{const f=pk([523,587,659,784,880]);tone(f,0,.16,'sine',.09);tone(f*4,0,.05,'sine',.018);tone(f*2,.005,.08,'sine',.02)},
   merge:()=>{const l=Math.max(2,Math.min(7,arg||2)),f=P[l-2];tone(f,0,.12,'sine',.12,f*2);tone(f*1.5,.08,.16,'sine',.07);if(l>=4)tone(f*2,.16,.22,'triangle',.05);if(l>=6)arp([f*2,f*2.5,f*3],.05,.22,'sine',.04)},
   deliver:()=>pk([()=>arp([523,659,784,1047],.07,.28,'triangle',.09),()=>arp([587,740,880,1175],.06,.26,'sine',.09),()=>{arp([784,988,1175],.05,.3,'triangle',.08);tone(1568,.18,.4,'sine',.05)}])(),
   coin:()=>{const f=pk([1319,1397,1568]);tone(f,0,.07,'square',.03);tone(f*1.5,.06,.2,'square',.026)},
@@ -530,9 +530,9 @@ function snd(type,arg){if(muted)return;try{AC=AC||new (window.AudioContext||wind
   tap:()=>tone(pk([280,300,330]),0,.05,'triangle',.05),
   no:()=>{tone(220,0,.1,'square',.035,180);tone(170,.09,.14,'square',.035,130)},
   unlock:()=>pk([()=>arp([784,988,1175,1568],.06,.35,'sine',.08),()=>arp([659,880,1047,1319,1760],.05,.3,'triangle',.06)])(),
-  story:()=>{arp([392,523,659,784,1047,1319,1568],.045,.5,'sine',.05);noise(.1,.6,.02,'highpass',6000)},
-  cut:()=>{tone(1319,0,.9,'sine',.05);tone(1976,.03,.9,'sine',.025)},
-  page:()=>noise(0,.2,.045,'bandpass',1600,4200,.7),
+  story:()=>{tone(262,0,.9,'sine',.04);arp([659,784,1047],.13,.7,'sine',.045);tone(1319,.42,.8,'sine',.02)},
+  cut:()=>{NZp=-1;tone(784,0,.7,'sine',.035);tone(1047,.18,.8,'sine',.03)},
+  page:()=>{const sc=[1047,1175,1319,1568,1760];NZp=(NZp+1)%sc.length;const f=sc[NZp];tone(f,0,.45,'sine',.035);tone(f*2,0,.18,'sine',.008)},
   sad:()=>pk([()=>{tone(392,0,.4,'sine',.09,330);tone(330,.32,.6,'sine',.09,262)},()=>{tone(523,0,.3,'triangle',.07,440);tone(440,.28,.5,'triangle',.07,349)}])(),
   ask:()=>[()=>{tone(880,0,.1,'sine',.07,990);tone(1047,.12,.18,'sine',.07,1319)},
            ()=>{tone(392,0,.09,'triangle',.07);tone(330,.1,.15,'triangle',.06)},
