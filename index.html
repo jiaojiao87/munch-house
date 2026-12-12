@@ -26,8 +26,8 @@ body{-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 h1{font:400 26px/1 "ZCOOL KuaiLe",system-ui,sans-serif;margin:0;display:flex;justify-content:space-between;align-items:center}
 .coins{font:600 14px system-ui;background:var(--card);padding:5px 10px;border-radius:99px;white-space:nowrap}
 .room{position:relative;height:clamp(150px,27svh,300px);border-radius:18px;overflow:hidden;background:var(--wood2)}
-.room #room svg{position:absolute;inset:0;width:100%;height:100%}
-.bw{flex:1 1 auto;min-height:210px;container-type:size;display:grid;place-items:center}
+.room #room{position:absolute;top:0;left:0;right:0;bottom:0}.room #room svg{position:absolute;top:0;left:0;width:100%;height:100%}
+.app>*{flex-shrink:0}.app>.bw{flex:1 1 0;min-height:210px;overflow:hidden;container-type:size;display:grid;place-items:center}
 .bw .board{width:min(100cqw,100cqh)}
 .ev{background:var(--card);border-radius:14px;padding:6px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
 .ev b{font:400 17px "ZCOOL KuaiLe",system-ui}
@@ -45,7 +45,7 @@ button:disabled{opacity:.45;cursor:default}
 .ord button{min-height:34px;padding:6px 10px;font-size:13px}
 .board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;background:var(--wood);padding:7px;border-radius:16px;touch-action:none;user-select:none}
 .c{aspect-ratio:1;background:var(--cell);border-radius:9px;position:relative;display:grid;place-items:center}
-.c img{width:88%;height:88%;object-fit:contain;pointer-events:none;user-select:none}
+.c img{position:absolute;left:6%;top:6%;width:88%;height:88%;object-fit:contain;pointer-events:none;user-select:none}
 .c.sel{outline:3px solid var(--acc);outline-offset:-3px}
 .c.pop svg{animation:pop .25s}
 @keyframes pop{50%{transform:scale(1.25)}}
@@ -197,7 +197,7 @@ const DPOS={winter:[null,{x:318,y:42,w:120},{x:330,y:248,w:84}],
  autumn:[null,{x:110,y:280,w:130},{x:330,y:258,w:90}]};
 function deco(id,n,m){
  const o=[],c=pose(chinNow(),m||'normal'),k=c.k;
- const img=(i,x,y,w)=>`<image href="d_${id}${i}.png" x="${(x-w/2).toFixed(1)}" y="${(y-w/2).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"/>`;
+ const img=(i,x,y,w)=>`<image href="d_${id}${i}.png" xlink:href="d_${id}${i}.png" x="${(x-w/2).toFixed(1)}" y="${(y-w/2).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"/>`;
  for(let i=1;i<3;i++)if(n>i){const p=DPOS[id][i];o.push(img(i,p.x,p.y,p.w))}
  if(n>0){
   if(id==='winter')o.push(img(0,c.hx,c.hy-14*k,70*k));
@@ -210,7 +210,7 @@ function deco(id,n,m){
 function chin(c,mood){const q=pose(c,mood);
  let fx='';
  if(q.tear){const x=q.tear[0]*.65,y=(q.tear[1]-q.off)*.65;fx=`<rect width="390" height="300" fill="#ffd6e2" opacity=".22"/>`+[[x-10,y+12],[x+14,y+18],[x-2,y+30]].map(([a,b])=>`<path d="M${a} ${b}q-6 10 0 14q6-4 0-14z" fill="#8fd0ff" stroke="#fff" stroke-width="1.5"/>`).join('')+`<text x="${x+40}" y="${y-20}" font-size="22" fill="#5aa9e6" font-weight="700">!!</text>`}
- return `<g class="${mood==='ask'?'bob':''}"><image href="${q.img}" x="0" y="${-q.off*.65}" width="390" height="390" preserveAspectRatio="xMidYMid slice"/></g>${fx}`}
+ return `<g class="${mood==='ask'?'bob':''}"><image href="${q.img}" xlink:href="${q.img}" x="0" y="${-q.off*.65}" width="390" height="390" preserveAspectRatio="xMidYMid slice"/></g>${fx}`}
 const SADF='';
 let mood='normal';
 function room(){
@@ -402,7 +402,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 }
 </script>
 <script>/*fallback: old WebViews without container query units*/
-(function(){if(window.CSS&&CSS.supports&&CSS.supports('width','1cqw'))return;
+(function(){
 function fit(){var w=document.querySelector('.bw'),b=document.getElementById('board');if(!w||!b)return;b.style.width='0px';var r=w.getBoundingClientRect();b.style.width=Math.max(180,Math.floor(Math.min(r.width,r.height)))+'px'}
 addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,200)});addEventListener('load',fit);document.addEventListener('click',function(){setTimeout(fit,50)});setTimeout(fit,0);setInterval(fit,1500)})();
 </script>
