@@ -27,8 +27,8 @@ h1{font:400 26px/1 "ZCOOL KuaiLe",system-ui,sans-serif;margin:0;display:flex;jus
 .coins{font:600 14px system-ui;background:var(--card);padding:5px 10px;border-radius:99px;white-space:nowrap}
 .room{position:relative;height:clamp(140px,26svh,300px);border-radius:18px;overflow:hidden;background:var(--wood2)}
 .room #room{position:absolute;top:0;left:0;right:0;bottom:0}.room #room svg{position:absolute;top:0;left:0;width:100%;height:100%}
-.app>*{flex-shrink:0}.app>.bw{flex:1 1 0;min-height:150px;overflow:hidden;container-type:size;display:grid;place-items:center}
-.bw .board{width:min(100cqw,100cqh,340px)}
+.app>*{flex-shrink:0}.app>.bw{flex:1 1 0;min-height:150px;overflow:hidden;display:flex}
+.bw .board{flex:1;width:100%;height:100%;grid-template-rows:repeat(5,minmax(0,1fr))}.bw .c{aspect-ratio:auto}
 .ev{background:var(--card);border-radius:14px;padding:6px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}#advInfo{white-space:nowrap}
 .ev b{font:400 17px "ZCOOL KuaiLe",system-ui}
 .bar{grid-column:1/-1;height:8px;border-radius:9px;background:light-dark(#eadfca,#46524a);overflow:hidden}
@@ -45,7 +45,7 @@ button:disabled{opacity:.45;cursor:default}
 .ord button{min-height:34px;padding:6px 10px;font-size:13px}
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--wood);padding:6px;border-radius:16px;touch-action:none;user-select:none}
 .c{aspect-ratio:1;background:var(--cell);border-radius:10px;position:relative;display:grid;place-items:center;transition:transform .08s}.c.press{transform:scale(.92)}.c.lift img{opacity:.3}.c.tgt{box-shadow:inset 0 0 0 3px var(--acc)}
-.c img{position:absolute;left:-9%;top:-11%;width:118%;height:118%;object-fit:contain;pointer-events:none;user-select:none}
+.c img{position:absolute;left:0;right:0;top:-6%;bottom:6%;margin:auto;width:min(112%,72px);height:min(112%,72px);object-fit:contain;pointer-events:none;user-select:none}
 .c.sel{outline:3px solid var(--acc);outline-offset:-3px}
 .c.pop svg{animation:pop .25s}
 @keyframes pop{50%{transform:scale(1.25)}}
@@ -125,7 +125,7 @@ body[data-s=autumn]{--bg:#f8e2c6;--bgimg:url(bg_autumn.jpg)}
 #inc{background:light-dark(#fff4d6,#4a4230);border:2px solid #f2b84b;border-radius:14px;padding:5px 10px;display:flex;align-items:center;gap:8px;font-size:13px;animation:incIn .35s}
 #inc>div{flex:1;min-width:0;line-height:1.35}#inc img{width:38px;height:38px;object-fit:contain;flex:none}#inc button{min-height:32px;padding:4px 10px;font-size:13px;flex:none}
 @keyframes incIn{from{transform:translateY(-6px);opacity:0}}
-.c.mess{background:light-dark(#d8c7a6,#5a5040)}.c.mess img{top:12%;left:2%;width:96%;height:76%}.c.mess .lv{background:#ff5c7a;color:#fff;box-shadow:none}
+.c.mess{background:light-dark(#d8c7a6,#5a5040)}.c.mess img{top:0;bottom:0;width:min(96%,66px);height:min(80%,52px)}.c.mess .lv{background:#ff5c7a;color:#fff;box-shadow:none}
 .c.shake{animation:shk .25s}@keyframes shk{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .petal img{width:34px;height:auto;display:block;pointer-events:none}.petal{position:fixed;top:-60px;z-index:4;font-size:30px;line-height:1;background:none;border:0;padding:6px;min-height:0;box-shadow:none;animation:fall linear forwards;cursor:pointer}
 @keyframes fall{to{transform:translateY(calc(100vh + 80px)) rotate(400deg)}}
@@ -296,7 +296,7 @@ const overSell=e=>{const r=$('sell').getBoundingClientRect();return e.clientX>=r
 function hint(l,ex){document.querySelectorAll('.c').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('hint',!!l&&l<7&&i!==ex&&S.board[i]===l)})}
 $('board').addEventListener('pointerdown',e=>{from=cellAt(e);if(from>=0&&S.board[from]<0){cleanMess(from);from=-1;drag=null;return}drag=from>=0&&S.board[from]>0?{i:from,x:e.clientX,y:e.clientY,on:false}:null;if(drag)cellEl(from).classList.add('press')});
 document.addEventListener('pointermove',e=>{if(!drag)return;
- if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){drag.on=true;const ce=cellEl(drag.i),w=Math.round(ce.getBoundingClientRect().width*1.15);drag.h=w/2;const g=$('ghost');g.style.width=g.style.height=w+'px';g.innerHTML=icon(S.board[drag.i]);g.hidden=false;ce.classList.remove('press');ce.classList.add('lift');hint(S.board[drag.i],drag.i);drawSell(S.board[drag.i])}
+ if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){drag.on=true;const ce=cellEl(drag.i),w=Math.min(80,Math.round(Math.min(ce.getBoundingClientRect().width,ce.getBoundingClientRect().height)*1.2));drag.h=w/2;const g=$('ghost');g.style.width=g.style.height=w+'px';g.innerHTML=icon(S.board[drag.i]);g.hidden=false;ce.classList.remove('press');ce.classList.add('lift');hint(S.board[drag.i],drag.i);drawSell(S.board[drag.i])}
  if(drag.on){$('ghost').style.transform=`translate3d(${e.clientX-drag.h}px,${e.clientY-drag.h}px,0)`;const os=overSell(e);$('sell').classList.toggle('over',os);const c=os?-1:cellAt(e);setTgt(c!==drag.i?c:-1)}});
 document.addEventListener('pointercancel',()=>{if(!drag&&from<0)return;endDrag();from=-1;hint(0);drawBoard();drawSell()});
 document.addEventListener('pointerup',e=>{const d=endDrag();
@@ -579,9 +579,4 @@ window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 }
 </script>
-<script>/*fallback: old WebViews without container query units*/
-(function(){
-var cq=!!(window.CSS&&CSS.supports&&CSS.supports('width','1cqw'));
-function fit(){var w=document.querySelector('.bw'),b=document.getElementById('board');if(!w||!b)return;if(!cq)b.style.width='0px';var r=w.getBoundingClientRect(),v=Math.max(180,Math.floor(Math.min(r.width,r.height,340)))+'px';if(b.style.width!==v)b.style.width=v}
-addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,200)});addEventListener('load',fit);setTimeout(fit,0);setInterval(fit,1500)})();
-</script>
+
