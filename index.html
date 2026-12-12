@@ -1,0 +1,408 @@
+<title>嚼嚼小屋</title>
+<meta name="claude:search" content="嚼嚼小屋是一款格子合成休闲小游戏原型。玩家摘干草、合成小窝道具、完成龙猫的订单，用金币升级摘干草、卖掉不要的道具，首次打开有新手引导，参加限时活动解锁季节装饰；活动结束时可以把旧装饰放进收藏柜保留。自带数据面板，记录收藏柜使用率和活动参与率。类似浪漫餐厅一类的合成装修游戏。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="嚼嚼小屋">
+<meta name="theme-color" content="#ff5c7a">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a cosy casual mobile game
+   IDEA a chinchilla's wooden cage-house with a hay merge board below it
+   PICTURE the room scene with 麦麦 and the season's decorations, then the board
+   COLOUR sage green ground, warm wood board, chinchilla grey, strawberry accent
+   TYPE ZCOOL KuaiLe for titles + system sans
+   LAYOUT one phone-width column: room, event bar, orders, board, buttons; centred on laptop */
+:root{color-scheme:light dark;--bg:light-dark(#cfe3c4,#1d2a22);--ink:light-dark(#2b2620,#f1ece2);--wood:light-dark(#e9c48a,#6d5232);--wood2:light-dark(#d4a865,#55402a);--cell:light-dark(#f7e6c4,#7d6140);--card:light-dark(#fffaf0,#2c3a30);--acc:#ff5c7a;--soft:light-dark(#6e665a,#b9b2a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif;overflow-x:clip}
+.app{overflow-y:auto!important;max-width:460px;height:100%;height:100svh;margin:0 auto;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.app>*{flex:none}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+h1{font:400 26px/1 "ZCOOL KuaiLe",system-ui,sans-serif;margin:0;display:flex;justify-content:space-between;align-items:center}
+.coins{font:600 14px system-ui;background:var(--card);padding:5px 10px;border-radius:99px;white-space:nowrap}
+.room{position:relative;height:clamp(150px,27svh,300px);border-radius:18px;overflow:hidden;background:var(--wood2)}
+.room #room svg{position:absolute;inset:0;width:100%;height:100%}
+.bw{flex:1 1 auto;min-height:210px;container-type:size;display:grid;place-items:center}
+.bw .board{width:min(100cqw,100cqh)}
+.ev{background:var(--card);border-radius:14px;padding:6px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.ev b{font:400 17px "ZCOOL KuaiLe",system-ui}
+.bar{grid-column:1/-1;height:8px;border-radius:9px;background:light-dark(#eadfca,#46524a);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.small{font-size:13px;color:var(--soft)}
+.orders{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ord{background:var(--card);border-radius:14px;padding:5px 8px;display:flex;align-items:center;gap:8px}
+.ord img{width:42px;height:42px;flex:none;object-fit:contain}
+.ord div{flex:1;font-size:13px}
+button{font:inherit;border:0;border-radius:12px;padding:10px 12px;min-height:44px;cursor:pointer;background:var(--card);color:var(--ink)}
+button:active{transform:translateY(1px)}
+button.go{background:var(--acc);color:#fff;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+.ord button{min-height:34px;padding:6px 10px;font-size:13px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;background:var(--wood);padding:7px;border-radius:16px;touch-action:none;user-select:none}
+.c{aspect-ratio:1;background:var(--cell);border-radius:9px;position:relative;display:grid;place-items:center}
+.c img{width:88%;height:88%;object-fit:contain;pointer-events:none;user-select:none}
+.c.sel{outline:3px solid var(--acc);outline-offset:-3px}
+.c.pop svg{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){.c.pop svg{animation:none}}
+.lv{position:absolute;right:3px;bottom:1px;font:700 10px system-ui;color:var(--soft)}
+.ctl button{padding:10px 6px;white-space:nowrap}
+.ctl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.modal{position:fixed;inset:0;background:#0007;display:grid;place-items:center;padding:16px;z-index:5}
+.box{background:var(--card);border-radius:18px;padding:18px;max-width:400px;width:100%;max-height:90vh;overflow:auto}
+.box h2{font:400 22px "ZCOOL KuaiLe",system-ui;margin:0 0 8px}
+.row2{display:flex;gap:8px;margin-top:12px}.row2 button{flex:1}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.slot{border:2px dashed var(--soft);border-radius:12px;padding:8px;text-align:center;font-size:13px;min-height:90px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.slot.full{border-style:solid;border-color:var(--acc)}
+.slot button{min-height:32px;padding:4px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 2px;border-bottom:1px solid light-dark(#e6dccb,#46524a)}td:last-child{text-align:right;font-weight:700;white-space:normal;min-width:3em}
+.log{font-size:12px;color:var(--soft);max-height:140px;overflow:auto;margin-top:8px}
+.tag{position:absolute;left:10px;top:10px;z-index:1;background:#fffaf0e6;color:#2b2620;border-radius:99px;padding:3px 10px;font:400 13px "ZCOOL KuaiLe",system-ui,sans-serif;max-width:50%}
+.feed{position:absolute;right:10px;bottom:10px;z-index:1;min-height:36px;padding:6px 12px;border-radius:99px;background:#fffaf0e6;color:#2b2620;font-size:13px;font-weight:700;box-shadow:0 2px 0 #0002}
+.bub{position:absolute;right:10px;top:10px;max-width:46%;background:#fff;color:#2b2620;border-radius:14px;padding:8px 10px;font-size:13px;line-height:1.4;box-shadow:0 2px 0 #0002;cursor:pointer;z-index:2}
+.bub::after{content:"";position:absolute;left:-7px;top:18px;border:7px solid transparent;border-right-color:#fff;border-left:0}
+.sad svg{display:block;width:100%;height:230px;margin:0 auto;border-radius:14px}
+.bob{animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.bob{animation:none}}
+.c.hint{background:light-dark(#ffd9e2,#8a4a5a)}
+#ghost{position:fixed;left:0;top:0;width:56px;height:56px;pointer-events:none;z-index:8;opacity:.9}
+#ghost img{width:100%;height:100%;object-fit:contain}
+.ui{width:18px;height:18px;vertical-align:-4px;object-fit:contain}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg,none) center/cover no-repeat}
+#sell{border:2px dashed var(--wood2);background:color-mix(in srgb,var(--card) 75%,transparent);color:var(--soft);font-size:13px;min-height:34px;padding:4px 10px}
+#sell.over,#sell.armed{border-color:var(--acc);color:var(--acc);background:light-dark(#fff0f3,#3a2a2e)}
+.pulse{animation:pl 1.1s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 6px #ff5c7a66}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none;box-shadow:0 0 0 4px #ff5c7a88}}
+.about h3{font-size:15px;margin:14px 0 4px}.about p,.about li{font-size:14px;margin:4px 0}.about ul{padding-left:18px;margin:4px 0}
+.about td{vertical-align:top;font-weight:400!important;text-align:left!important;white-space:normal!important}
+.foot{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.foot button{min-height:34px;padding:6px 10px;font-size:13px;white-space:nowrap}
+body[data-s=winter]{--bg:#dbeaf6;--bgimg:url(bg_winter.jpg)}
+body[data-s=sakura]{--bg:#fde6ee;--bgimg:url(bg_sakura.jpg)}
+body[data-s=summer]{--bg:#fff3c4;--bgimg:url(bg_summer.jpg)}
+body[data-s=autumn]{--bg:#f8e2c6;--bgimg:url(bg_autumn.jpg)}
+.c.pop img{animation:pop .25s}
+[hidden]{display:none!important}
+#start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:16px;overflow:auto;background:var(--bgimg,none) center/cover,var(--bg)}
+.sbox{max-width:400px;width:100%;text-align:center;background:#fffaf0e8;color:#2b2620;border-radius:24px;padding:22px 18px 16px;box-shadow:0 6px 0 #0001}
+.stitle{display:block;font:400 46px/1.1 "ZCOOL KuaiLe",system-ui,sans-serif;margin:0;color:#e2557a;letter-spacing:.04em}
+:lang(ja) .stitle,:lang(en) .stitle{font-size:clamp(28px,9vw,40px);letter-spacing:0}
+.ssub{margin:6px 0 14px;font-size:15px;color:#6e665a}
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.sgrid figure{margin:0}.sgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}
+.sgrid figcaption{font:400 14px "ZCOOL KuaiLe",system-ui;margin-top:4px}
+.sbtn{width:100%;font-size:18px;min-height:52px;border-radius:16px}
+.slink{background:none;color:#e2557a;font-size:14px;min-height:36px;margin-top:4px;text-decoration:underline}
+.langs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.langs button{min-height:32px;padding:4px 10px;font-size:13px;border-radius:99px;background:#f1e6d2;color:#2b2620}
+.langs button.on{background:#e2557a;color:#fff}
+.snote{font-size:11.5px;line-height:1.5;color:#8a8275;margin:12px 0 0}
+.ord div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-height:760px){.room{height:clamp(120px,21svh,220px)}#up .small{display:none}#up{min-height:34px!important;padding:4px 12px!important}.ev{padding:4px 10px}h1{font-size:22px}.ord img{width:34px;height:34px}.ord button{min-height:30px;padding:4px 8px}#sell{min-height:30px}.ctl button{min-height:40px}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:99px;font-size:14px;z-index:6}
+</style>
+
+<div class="app">
+  <h1><span data-t="title">嚼嚼小屋</span> <span style="display:flex;gap:6px;align-items:center"><button class="coins" id="mute" style="min-height:30px;padding:5px 10px"></button><span class="coins" id="coins"></span></span></h1>
+  <div class="room"><div id="room"></div><div class="tag" id="tag"></div><button class="feed" id="feed"></button><div class="bub" id="bub" hidden></div></div>
+  <div class="ev">
+    <div><b id="evName"></b> <span class="small" id="evInfo"></span></div>
+    <span class="small" id="evTime"></span>
+    <div class="bar"><i id="evBar"></i></div>
+  </div>
+  <div class="orders" id="orders"></div>
+  <div class="bw"><div class="board" id="board"></div></div>
+  <button id="sell"></button>
+  <button id="up" style="text-align:left;line-height:1.3;font-size:13px;padding:6px 12px;min-height:40px"></button>
+  <div class="ctl">
+    <button class="go" id="gen"></button>
+    <button id="cabBtn"><img class="ui" src="u_cab.png" alt=""> <span data-t="cab">收藏柜</span></button>
+    <button id="dataBtn" data-t="data">数据</button>
+  </div>
+</div>
+<div id="start">
+  <div class="sbox">
+    <h1 class="stitle" data-t="title">嚼嚼小屋</h1>
+    <div class="langs" id="langs"></div>
+    <p class="ssub" data-t="sub">四只小龙猫，陪你过春夏秋冬</p>
+    <div class="sgrid">
+      <figure><img src="c_grey_yay.jpg" alt=""><figcaption data-c="0">麦麦</figcaption></figure>
+      <figure><img src="c_black_yay.jpg" alt=""><figcaption data-c="1">墨墨</figcaption></figure>
+      <figure><img src="c_mosaic_yay.jpg" alt=""><figcaption data-c="2">花卷</figcaption></figure>
+      <figure><img src="c_white_yay.jpg" alt=""><figcaption data-c="3">雪团</figcaption></figure>
+    </div>
+    <button class="go sbtn" id="startBtn">开始游戏</button>
+    <button id="aboutBtn" class="slink" data-t="about">作品说明</button>
+    <p class="snote" data-t="note">原创游戏原型 · 美术素材由作者用 ChatGPT 生成 · © 2026 刁屹湉 保留所有权利，仅供求职作品展示，未经许可请勿转载或商用</p>
+  </div>
+</div>
+<div id="modal"></div>
+<div id="ghost" hidden></div>
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7"></canvas>
+
+<script>
+{
+const COLS=6,ROWS=6,EREGEN=4000,EVLEN=120000,FREE_SLOTS=2;
+const I18N={"zh":{"title":"嚼嚼小屋","sub":"四只小龙猫，陪你过春夏秋冬","start":"开始游戏","cont":"继续游戏","about":"作品说明","note":"原创游戏原型 · 美术素材由作者用 ChatGPT 生成 · © 2026 刁屹湉 保留所有权利，仅供求职作品展示，未经许可请勿转载或商用","items":["干草","草球","草垫","木桥","跳台","木屋","城堡"],"sets":{"winter":{"name":"冬日活动","items":["圣诞帽","雪花灯串","小暖炉"]},"sakura":{"name":"樱花季","items":["樱花发卡","花瓣地毯","粉灯笼"]},"summer":{"name":"夏日祭","items":["小草帽","西瓜垫","风铃"]},"autumn":{"name":"秋收祭","items":["枫叶领结","落叶堆","南瓜灯"]}},"chins":[{"name":"麦麦","coat":"标准灰"},{"name":"墨墨","coat":"黑丝绒"},{"name":"花卷","coat":"花斑"},{"name":"雪团","coat":"白色"}],"aff":["陌生","熟悉","亲近","最爱"],"sndOn":"音效 开","sndOff":"音效 关","cab":"收藏柜","data":"数据","feed":"投喂","coin":"金币","energy":"体力","tag":"{name}（{coat}）♥{aff}","tagShow":" · 摆着{set}","sellIdle":"不要的道具拖到这里卖掉，换金币","sellDrag":"拖到这里卖掉{it} · +{n} 金币","sellTap":"点这里卖掉{it} · +{n} 金币","sold":"卖掉{it} +{n} 金币","gen":"摘干草","upMax":"摘干草 Lv{lv}（满级）：体力上限 {cap}，{p2}% 出草球，{p3}% 出草垫","up":"升级摘干草 Lv{lv}→{nx}","upCost":"{n} 金币","upDet":"体力上限 {cap}→{ncap}，草球 {p2}%→{np2}%","upDet3":"，草垫 {p3}%→{np3}%","upDone":"摘干草升到 Lv{lv}！","full":"格子满了，先合成一下","coinN":"{n} 金币","deliver":"交付","bonus":"额外奖励 +{n} 金币","unlock":"解锁「{it}」","evInfo":"活动点 {p}/{g} · 下一个：{it}","evDone":"全部解锁！之后的活动点自动换金币","left":"剩 {t}","endT":"{set}结束啦","endP":"新活动「{next}」开始，现在的装饰会被替换。<br>要把「{set}」的 {n} 件装饰放进收藏柜吗？放进去的装饰压缩成一格，不占小屋空间，随时可以摆回来。","no":"不用了","yes":"放进收藏柜","fullT":"收藏柜满了","fullP":"免费格子只有 {n} 个，选一套换成「{set}」：","pieces":"{n} 件装饰","replace":"替换这套","paid":"付费扩展格","paidNo":"原型未开放","noKeep":"算了，不保留","pleadT":"真的不留下么…","no3":"确定不留","yes3":"那还是留下吧","newSeason":"「{set}」开始了，这季陪你的是{name}","cabP":"活动结束时选择保留的装饰会放在这里，每套占一格。","empty":"空","hide":"收起","place":"摆回小屋","close":"关闭","dataT":"数据面板","dataP":"上线后要看的指标，原型里先在本机记录。","m":["收藏柜使用率（选择保留 / 被询问）","活动参与率（参与的活动 / 开始的活动）","挽留成功率（看到「真的不留下么」后改为保留）","龙猫发呆提问次数","收藏柜摆回次数","摘干草等级","投喂次数","四只龙猫好感","活动全部达成次数","卖掉道具","完成订单","合成次数"],"noLog":"还没有记录","skip":"快进到活动结束","reset":"重新开始","yayT":"目标全部达成！","yayB":"太棒啦","tut":["你好呀～我是麦麦！先点下面的「摘干草」，帮我摘点干草嘛","哇～把两个一样的干草拖到一起，就能合成草球哦","订单亮起来啦！点「交付」就能拿金币～"],"tutDone":"学会啦！攒活动点还能给我解锁装饰哦～","feedNo":"金币不够啦，先去交订单吧","affUp":"和{name}的关系变成「{a}」了","lang":"语言","logUnlock":"解锁 {it}","logEnd":"{set} 结束，解锁 {n}/3 件","logFullSkip":"收藏柜满，放弃保留","logReplace":"用 {set} 替换了 {old}","logSaved":"被挽留，改为保留","logNoKeep":"不保留 {set}","logKeep":"把 {set} 放进收藏柜","logSwap":"把 {set} 摆回小屋","logSold":"卖掉 {it}","logUp":"摘干草升到 Lv{lv}","logDone":"{set} 全部达成","logAff":"{name} 好感升到 {a}","voices":[{"idle":["呜…你是不是忘记麦麦啦～","麦麦想要{it}～帮帮我嘛，好不好呀","干草草快没有啦，摘一点点嘛～","你吃饭饭了没呀？"],"idleNx":"{nx}还没拿到呢…只剩 {sec} 秒了，呜呜","idleDone":"装饰都拿到啦！去收藏柜看看嘛～","thx":["谢谢你～最喜欢你啦！","哇～是{it}！贴贴","嘿嘿，麦麦好开心～"],"yay":"耶～三件装饰全部到手啦！麦麦最最最喜欢你了～","plead":"呜…麦麦陪你攒了 {n} 件装饰…放进收藏柜只占一格嘛，留下好不好～","feed":["唔…谢谢你的草草～","好吃！再摸摸我嘛～","最喜欢你喂的草草了，蹭蹭～","麦麦要一辈子跟着你！贴贴贴贴～"]},{"idle":["哼，才不是在等你呢…","{it}…随便你做不做，反正我也不是很想要…","干草没了。别看我，我才不去摘…","…喂，你吃饭了没。我就随便问问…"],"idleNx":"还剩 {sec} 秒。{nx}拿不到的话…我也无所谓啦…","idleDone":"装饰都齐了？还行吧，算你厉害…","thx":["哼，还算你有点用…","{it}啊…勉强收下了…","…谢、谢谢。别得意…"],"yay":"…哼，全拿到了？我才没有很开心…只是嘴角有点压不住…","plead":"…你真的要扔掉这 {n} 件？我才没有舍不得。只是…放进收藏柜也就占一格而已…","feed":["…放那吧，我等下再吃…","还、还行吧…再给一根也不是不行…","…只有你喂的我才吃，别告诉别人…","哼…我、我也最喜欢你了啦…别看我…"]},{"idle":["咕噜咕噜…是我的肚子在叫，你还玩吗？","{it}看起来好好吃！不是，好好用！快做给我嘛","干草是我的零食！快摘多一点！","你吃了吗？我已经吃了三顿了，嚼嚼"],"idleNx":"{nx}还没到手，还剩 {sec} 秒，就像外卖快超时了！","idleDone":"装饰全齐！今晚加餐庆祝一下吧～","thx":["嚼嚼…谢谢！","{it}！今天又是吃饱饱的一天","好耶！奖励自己一根干草"],"yay":"全部集齐！今天必须加餐，干草管够！嚼嚼嚼","plead":"这 {n} 件装饰是我们一口一口攒下来的…就像最后一块薯饼，真的不留下么？","feed":["嚼嚼…味道不错！","再来一份！你是我的专属饲养员！","你喂的草比什么都香！嚼嚼嚼～","就算只剩最后一根干草，我也分你一半！"]},{"idle":["嘿！还在吗还在吗？我们继续冲呀！","{it}！{it}！我现在就要！拜托啦！","干草不够啦！快摘快摘！","吃饭了没！吃饱才有力气玩！"],"idleNx":"还剩 {sec} 秒！{nx}我们一定拿得到！冲！","idleDone":"全部解锁！！我们是最强组合！","thx":["耶！！你最棒了！","{it}到手！击掌！","太快了吧！再来一单！"],"yay":"全部解锁！！我们是宇宙最强组合！再来一轮！","plead":"等一下等一下！{n} 件装饰就这么没了吗！放进收藏柜嘛，就占一格！","feed":["谢谢！冲呀！","好吃！！我们是好朋友了！","最好的朋友！击掌击掌！","你是全世界最棒的人！！转圈圈！"]}],"aboutHtml":"<h2>嚼嚼小屋 · 作品说明</h2>\n<p class=\"small\">刁屹湉　2026.12　用 Claude Code 制作</p>\n<h3>为什么做</h3>\n<p>我拆解《浪漫餐厅》时发现：新活动的装饰会替换掉旧装饰，喜欢收集的玩家容易失望。我想了一个「收藏柜」方案，但写在纸上没法验证，所以用 Claude Code 把它做成了能玩的原型。</p>\n<h3>玩法</h3>\n<ul>\n<li><b>格子合成：</b>摘干草，两个相同道具合成升一级，交付龙猫的订单拿金币和活动点。</li>\n<li><b>限时活动：</b>活动点解锁季节装饰；活动结束时选择是否把旧装饰放进收藏柜（免费 2 格，第 3 格预留付费扩展）。</li>\n<li><b>经济循环：</b>订单赚金币 → 升级摘干草（体力上限和出高级道具的概率提高）→ 能接更大的订单；不要的道具可以卖掉；多余的金币可以投喂龙猫，提升好感度（陌生 → 熟悉 → 亲近 → 最爱），龙猫的反应会随好感变得更亲近。</li>\n<li><b>四季四只龙猫：</b>每季换一只，毛色和说话风格都不同；15 秒不操作会主动提问；选择不保留装饰时会泪汪汪地挽留。</li>\n</ul>\n<h3>我做了什么，AI 做了什么</h3>\n<table>\n<tr><td><b>我</b></td><td>定主题和玩法（龙猫主题、格子合成、游戏名《嚼嚼小屋》、先做最小可玩版）；把拆解里的收藏柜方案变成游戏规则；用 ChatGPT 生成全部美术素材（龙猫、道具、装饰、背景、图标）；提出并验收每一轮改动：龙猫从代码画改成 AI 生成图、四季换龙猫和毛色、发呆提问、「真的不留下么」挽留、音效和交付烟花、每只龙猫不同的说话风格、龙猫是草食动物所以改台词、用金币升级摘干草、投喂龙猫提升好感度、多语言；决定数据面板看哪些指标。</td></tr>\n<tr><td><b>Claude Code</b></td><td>写全部代码（单个 HTML 文件）；把我生成的素材图自动切成单个道具、装饰和图标并去掉白底，按每张龙猫图里头的位置对齐帽子等装饰；用 Web Audio 合成音效；用自动化浏览器跑完整流程检查报错；试玩后提出改进建议（卖掉道具、拖动反馈、新手引导），我确认后再实现。</td></tr>\n</table>\n<h3>AI 帮我解决了什么</h3>\n<ul>\n<li>不会画画：一开始龙猫、道具、装饰都是代码画的，我觉得不够可爱，就用 ChatGPT 生成了全部美术素材：15 张龙猫图（日常、发呆提问、哭哭、庆祝）、7 个合成道具、12 件季节装饰、4 张季节背景和金币、体力、收藏柜图标。我先整理出要哪些素材，写成一段提示词让它保持统一画风。</li>\n<li>没有音效素材：用代码合成。</li>\n<li>迭代快：从想法到能玩的版本在一天内完成，每轮改动几分钟就能试玩，可以边玩边改。</li>\n</ul>\n<h3>数据怎么看</h3>\n<p>数据面板记录收藏柜使用率、挽留成功率、活动参与率、发呆提问次数、摘干草等级等（原型阶段只记录在本机）。上线后重点看两件事：收藏柜会不会让新活动参与率下降——如果明显下降，说明「替换」本身在推动参与，就要调整免费格数；以及付费扩展格的转化。</p>\n<h3>试玩提示</h3>\n<p>一个活动 2 分钟；在「数据」里点「快进到活动结束」可以直接体验收藏柜。</p>\n<h3>版权说明</h3>\n<p class=\"small\">原创游戏原型 · 美术素材由作者用 ChatGPT 生成 · © 2026 刁屹湉 保留所有权利，仅供求职作品展示，未经许可请勿转载或商用。</p>\n","langName":"简体"},"tw":{"title":"嚼嚼小屋","sub":"四隻小龍貓，陪你過春夏秋冬","start":"開始遊戲","cont":"繼續遊戲","about":"作品說明","note":"原創遊戲原型 · 美術素材由作者用 ChatGPT 生成 · © 2026 刁屹湉 保留所有權利，僅供求職作品展示，未經許可請勿轉載或商用","items":["乾草","草球","草墊","木橋","跳臺","木屋","城堡"],"sets":{"winter":{"name":"冬日活動","items":["聖誕帽","雪花燈串","小暖爐"]},"sakura":{"name":"櫻花季","items":["櫻花髮卡","花瓣地毯","粉燈籠"]},"summer":{"name":"夏日祭","items":["小草帽","西瓜墊","風鈴"]},"autumn":{"name":"秋收祭","items":["楓葉領結","落葉堆","南瓜燈"]}},"chins":[{"name":"麥麥","coat":"標準灰"},{"name":"墨墨","coat":"黑絲絨"},{"name":"花捲","coat":"花斑"},{"name":"雪團","coat":"白色"}],"aff":["陌生","熟悉","親近","最愛"],"sndOn":"音效 開","sndOff":"音效 關","cab":"收藏櫃","data":"資料","feed":"投餵","coin":"金幣","energy":"體力","tag":"{name}（{coat}）♥{aff}","tagShow":" · 擺著{set}","sellIdle":"不要的道具拖到這裡賣掉，換金幣","sellDrag":"拖到這裡賣掉{it} · +{n} 金幣","sellTap":"點這裡賣掉{it} · +{n} 金幣","sold":"賣掉{it} +{n} 金幣","gen":"摘乾草","upMax":"摘乾草 Lv{lv}（滿級）：體力上限 {cap}，{p2}% 出草球，{p3}% 出草墊","up":"升級摘乾草 Lv{lv}→{nx}","upCost":"{n} 金幣","upDet":"體力上限 {cap}→{ncap}，草球 {p2}%→{np2}%","upDet3":"，草墊 {p3}%→{np3}%","upDone":"摘乾草升到 Lv{lv}！","full":"格子滿了，先合成一下","coinN":"{n} 金幣","deliver":"交付","bonus":"額外獎勵 +{n} 金幣","unlock":"解鎖「{it}」","evInfo":"活動點 {p}/{g} · 下一個：{it}","evDone":"全部解鎖！之後的活動點自動換金幣","left":"剩 {t}","endT":"{set}結束啦","endP":"新活動「{next}」開始，現在的裝飾會被替換。<br>要把「{set}」的 {n} 件裝飾放進收藏櫃嗎？放進去的裝飾壓縮成一格，不佔小屋空間，隨時可以擺回來。","no":"不用了","yes":"放進收藏櫃","fullT":"收藏櫃滿了","fullP":"免費格子只有 {n} 個，選一套換成「{set}」：","pieces":"{n} 件裝飾","replace":"替換這套","paid":"付費擴充套件格","paidNo":"原型未開放","noKeep":"算了，不保留","pleadT":"真的不留下麼…","no3":"確定不留","yes3":"那還是留下吧","newSeason":"「{set}」開始了，這季陪你的是{name}","cabP":"活動結束時選擇保留的裝飾會放在這裡，每套佔一格。","empty":"空","hide":"收起","place":"擺回小屋","close":"關閉","dataT":"資料面板","dataP":"上線後要看的指標，原型裡先在本機記錄。","m":["收藏櫃使用率（選擇保留 / 被詢問）","活動參與率（參與的活動 / 開始的活動）","挽留成功率（看到「真的不留下麼」後改為保留）","龍貓發呆提問次數","收藏櫃擺回次數","摘乾草等級","投餵次數","四隻龍貓好感","活動全部達成次數","賣掉道具","完成訂單","合成次數"],"noLog":"還沒有記錄","skip":"快進到活動結束","reset":"重新開始","yayT":"目標全部達成！","yayB":"太棒啦","tut":["你好呀～我是麥麥！先點下面的「摘乾草」，幫我摘點乾草嘛","哇～把兩個一樣的乾草拖到一起，就能合成草球哦","訂單亮起來啦！點「交付」就能拿金幣～"],"tutDone":"學會啦！攢活動點還能給我解鎖裝飾哦～","feedNo":"金幣不夠啦，先去交訂單吧","affUp":"和{name}的關係變成「{a}」了","lang":"語言","logUnlock":"解鎖 {it}","logEnd":"{set} 結束，解鎖 {n}/3 件","logFullSkip":"收藏櫃滿，放棄保留","logReplace":"用 {set} 替換了 {old}","logSaved":"被挽留，改為保留","logNoKeep":"不保留 {set}","logKeep":"把 {set} 放進收藏櫃","logSwap":"把 {set} 擺回小屋","logSold":"賣掉 {it}","logUp":"摘乾草升到 Lv{lv}","logDone":"{set} 全部達成","logAff":"{name} 好感升到 {a}","voices":[{"idle":["嗚…你是不是忘記麥麥啦～","麥麥想要{it}～幫幫我嘛，好不好呀","乾草草快沒有啦，摘一點點嘛～","你吃飯飯了沒呀？"],"idleNx":"{nx}還沒拿到呢…只剩 {sec} 秒了，嗚嗚","idleDone":"裝飾都拿到啦！去收藏櫃看看嘛～","thx":["謝謝你～最喜歡你啦！","哇～是{it}！貼貼","嘿嘿，麥麥好開心～"],"yay":"耶～三件裝飾全部到手啦！麥麥最最最喜歡你了～","plead":"嗚…麥麥陪你攢了 {n} 件裝飾…放進收藏櫃只佔一格嘛，留下好不好～","feed":["唔…謝謝你的草草～","好吃！再摸摸我嘛～","最喜歡你喂的草草了，蹭蹭～","麥麥要一輩子跟著你！貼貼貼貼～"]},{"idle":["哼，才不是在等你呢…","{it}…隨便你做不做，反正我也不是很想要…","乾草沒了。別看我，我才不去摘…","…喂，你吃飯了沒。我就隨便問問…"],"idleNx":"還剩 {sec} 秒。{nx}拿不到的話…我也無所謂啦…","idleDone":"裝飾都齊了？還行吧，算你厲害…","thx":["哼，還算你有點用…","{it}啊…勉強收下了…","…謝、謝謝。別得意…"],"yay":"…哼，全拿到了？我才沒有很開心…只是嘴角有點壓不住…","plead":"…你真的要扔掉這 {n} 件？我才沒有捨不得。只是…放進收藏櫃也就佔一格而已…","feed":["…放那吧，我等下再吃…","還、還行吧…再給一根也不是不行…","…只有你喂的我才吃，別告訴別人…","哼…我、我也最喜歡你了啦…別看我…"]},{"idle":["咕嚕咕嚕…是我的肚子在叫，你還玩嗎？","{it}看起來好好吃！不是，好好用！快做給我嘛","乾草是我的零食！快摘多一點！","你吃了嗎？我已經吃了三頓了，嚼嚼"],"idleNx":"{nx}還沒到手，還剩 {sec} 秒，就像外賣快超時了！","idleDone":"裝飾全齊！今晚加餐慶祝一下吧～","thx":["嚼嚼…謝謝！","{it}！今天又是吃飽飽的一天","好耶！獎勵自己一根乾草"],"yay":"全部集齊！今天必須加餐，乾草管夠！嚼嚼嚼","plead":"這 {n} 件裝飾是我們一口一口攢下來的…就像最後一塊薯餅，真的不留下麼？","feed":["嚼嚼…味道不錯！","再來一份！你是我的專屬飼養員！","你喂的草比什麼都香！嚼嚼嚼～","就算只剩最後一根乾草，我也分你一半！"]},{"idle":["嘿！還在嗎還在嗎？我們繼續衝呀！","{it}！{it}！我現在就要！拜託啦！","乾草不夠啦！快摘快摘！","吃飯了沒！吃飽才有力氣玩！"],"idleNx":"還剩 {sec} 秒！{nx}我們一定拿得到！衝！","idleDone":"全部解鎖！！我們是最強組合！","thx":["耶！！你最棒了！","{it}到手！擊掌！","太快了吧！再來一單！"],"yay":"全部解鎖！！我們是宇宙最強組合！再來一輪！","plead":"等一下等一下！{n} 件裝飾就這麼沒了嗎！放進收藏櫃嘛，就佔一格！","feed":["謝謝！衝呀！","好吃！！我們是好朋友了！","最好的朋友！擊掌擊掌！","你是全世界最棒的人！！轉圈圈！"]}],"aboutHtml":"<h2>嚼嚼小屋 · 作品說明</h2>\n<p class=\"small\">刁屹湉　2026.12　用 Claude Code 製作</p>\n<h3>為什麼做</h3>\n<p>我拆解《浪漫餐廳》時發現：新活動的裝飾會替換掉舊裝飾，喜歡收集的玩家容易失望。我想了一個「收藏櫃」方案，但寫在紙上沒法驗證，所以用 Claude Code 把它做成了能玩的原型。</p>\n<h3>玩法</h3>\n<ul>\n<li><b>格子合成：</b>摘乾草，兩個相同道具合成升一級，交付龍貓的訂單拿金幣和活動點。</li>\n<li><b>限時活動：</b>活動點解鎖季節裝飾；活動結束時選擇是否把舊裝飾放進收藏櫃（免費 2 格，第 3 格預留付費擴充套件）。</li>\n<li><b>經濟迴圈：</b>訂單賺金幣 → 升級摘乾草（體力上限和出高階道具的機率提高）→ 能接更大的訂單；不要的道具可以賣掉；多餘的金幣可以投餵龍貓，提升好感度（陌生 → 熟悉 → 親近 → 最愛），龍貓的反應會隨好感變得更親近。</li>\n<li><b>四季四隻龍貓：</b>每季換一隻，毛色和說話風格都不同；15 秒不操作會主動提問；選擇不保留裝飾時會淚汪汪地挽留。</li>\n</ul>\n<h3>我做了什麼，AI 做了什麼</h3>\n<table>\n<tr><td><b>我</b></td><td>定主題和玩法（龍貓主題、格子合成、遊戲名《嚼嚼小屋》、先做最小可玩版）；把拆解裡的收藏櫃方案變成遊戲規則；用 ChatGPT 生成全部美術素材（龍貓、道具、裝飾、背景、圖示）；提出並驗收每一輪改動：龍貓從程式碼畫改成 AI 生成圖、四季換龍貓和毛色、發呆提問、「真的不留下麼」挽留、音效和交付煙花、每隻龍貓不同的說話風格、龍貓是草食動物所以改臺詞、用金幣升級摘乾草、投餵龍貓提升好感度、多語言；決定資料面板看哪些指標。</td></tr>\n<tr><td><b>Claude Code</b></td><td>寫全部程式碼（單個 HTML 檔案）；把我生成的素材圖自動切成單個道具、裝飾和圖示並去掉白底，按每張龍貓圖裡頭的位置對齊帽子等裝飾；用 Web Audio 合成音效；用自動化瀏覽器跑完整流程檢查報錯；試玩後提出改進建議（賣掉道具、拖動反饋、新手引導），我確認後再實現。</td></tr>\n</table>\n<h3>AI 幫我解決了什麼</h3>\n<ul>\n<li>不會畫畫：一開始龍貓、道具、裝飾都是程式碼畫的，我覺得不夠可愛，就用 ChatGPT 生成了全部美術素材：15 張龍貓圖（日常、發呆提問、哭哭、慶祝）、7 個合成道具、12 件季節裝飾、4 張季節背景和金幣、體力、收藏櫃圖示。我先整理出要哪些素材，寫成一段提示詞讓它保持統一畫風。</li>\n<li>沒有音效素材：用程式碼合成。</li>\n<li>迭代快：從想法到能玩的版本在一天內完成，每輪改動幾分鐘就能試玩，可以邊玩邊改。</li>\n</ul>\n<h3>資料怎麼看</h3>\n<p>資料面板記錄收藏櫃使用率、挽留成功率、活動參與率、發呆提問次數、摘乾草等級等（原型階段只記錄在本機）。上線後重點看兩件事：收藏櫃會不會讓新活動參與率下降——如果明顯下降，說明「替換」本身在推動參與，就要調整免費格數；以及付費擴充套件格的轉化。</p>\n<h3>試玩提示</h3>\n<p>一個活動 2 分鐘；在「資料」裡點「快進到活動結束」可以直接體驗收藏櫃。</p>\n<h3>版權說明</h3>\n<p class=\"small\">原創遊戲原型 · 美術素材由作者用 ChatGPT 生成 · © 2026 刁屹湉 保留所有權利，僅供求職作品展示，未經許可請勿轉載或商用。</p>\n","langName":"繁體"},"en":{"title":"Munch House","sub":"Four little chinchillas, one for every season","start":"Start","cont":"Continue","about":"About this project","note":"Original game prototype · Art generated by the author with ChatGPT · © 2026 Diao Yitian. All rights reserved. For job-application portfolio use only; do not repost or use commercially without permission.","items":["Hay","Hay Ball","Hay Mat","Log Bridge","Steps","Cabin","Castle"],"sets":{"winter":{"name":"Winter Fest","items":["Santa Hat","Fairy Lights","Tiny Stove"]},"sakura":{"name":"Sakura Season","items":["Sakura Hairpin","Petal Rug","Pink Lantern"]},"summer":{"name":"Summer Fair","items":["Straw Hat","Melon Cushion","Wind Chime"]},"autumn":{"name":"Harvest Fest","items":["Maple Bow","Leaf Pile","Jack-o'-Lantern"]}},"chins":[{"name":"Mai","coat":"Standard Grey"},{"name":"Inky","coat":"Black Velvet"},{"name":"Patches","coat":"Mosaic"},{"name":"Snowball","coat":"White"}],"aff":["Stranger","Friend","Close","Besties"],"sndOn":"Sound on","sndOff":"Sound off","cab":"Cabinet","data":"Stats","feed":"Feed","coin":"coins","energy":"energy","tag":"{name} ({coat}) ♥{aff}","tagShow":" · showing {set}","sellIdle":"Drag unwanted items here to sell for coins","sellDrag":"Drop here to sell {it} · +{n} coins","sellTap":"Tap here to sell {it} · +{n} coins","sold":"Sold {it} +{n} coins","gen":"Pick hay","upMax":"Pick hay Lv{lv} (max): energy cap {cap}, {p2}% Hay Ball, {p3}% Hay Mat","up":"Upgrade hay picking Lv{lv}→{nx}","upCost":"{n} coins","upDet":"Energy cap {cap}→{ncap}, Hay Ball {p2}%→{np2}%","upDet3":", Hay Mat {p3}%→{np3}%","upDone":"Hay picking is now Lv{lv}!","full":"The board is full. Merge something first!","coinN":"{n} coins","deliver":"Give","bonus":"Bonus +{n} coins","unlock":"Unlocked: {it}","evInfo":"Event pts {p}/{g} · next: {it}","evDone":"All unlocked! Extra points now turn into coins","left":"{t} left","endT":"{set} is over","endP":"{next} is starting, and the current decorations will be replaced.<br>Keep the {n} piece(s) from {set} in your cabinet? Each set folds into one slot, takes no room in the house, and can go back on display any time.","no":"No thanks","yes":"Keep in cabinet","fullT":"Cabinet is full","fullP":"There are only {n} free slots. Pick a set to swap for {set}:","pieces":"{n} piece(s)","replace":"Swap this","paid":"Paid extra slot","paidNo":"Not in prototype","noKeep":"Never mind, don't keep it","pleadT":"You're really not keeping them…?","no3":"Don't keep","yes3":"OK, keep them","newSeason":"{set} has begun! {name} is with you this season","cabP":"Decorations you choose to keep when an event ends are stored here, one slot per set.","empty":"Empty","hide":"Put away","place":"Display","close":"Close","dataT":"Stats","dataP":"Metrics to watch after launch. The prototype records them on this device only.","m":["Cabinet use rate (kept / asked)","Event participation (joined / started)","Win-back rate (kept after \"really not keeping them?\")","Idle questions asked","Sets put back on display","Hay picking level","Times fed","Affection","Events fully completed","Items sold","Orders completed","Merges"],"noLog":"Nothing logged yet","skip":"Skip to end of event","reset":"Restart","yayT":"All goals complete!","yayB":"Yay!","tut":["Hi~ I'm Mai! Tap \"Pick hay\" below to pick some hay for me, please~","Yay~ drag two identical hays together to make a Hay Ball!","An order lit up! Tap \"Give\" to earn coins~"],"tutDone":"You got it! Collect event points to unlock decorations for me~","feedNo":"Not enough coins. Fill some orders first!","affUp":"You and {name} are now: {a}","lang":"Language","logUnlock":"Unlocked {it}","logEnd":"{set} ended, {n}/3 unlocked","logFullSkip":"Cabinet full, not kept","logReplace":"Swapped {old} for {set}","logSaved":"Won back: kept after all","logNoKeep":"Did not keep {set}","logKeep":"Put {set} in cabinet","logSwap":"Displayed {set}","logSold":"Sold {it}","logUp":"Hay picking Lv{lv}","logDone":"{set} fully completed","logAff":"{name} affection: {a}","voices":[{"idle":["Hmm… did you forget about Mai~?","Mai wants a {it}~ Pretty please?","We're almost out of hay~ Pick just a little more?","Did you eat yet~?"],"idleNx":"Still no {nx}… only {sec} seconds left, waah","idleDone":"We got all the decorations! Let's go look at the cabinet~","thx":["Thank you~ I love you the most!","Wow~ a {it}! Snuggles","Hehe, Mai is so happy~"],"yay":"Yay~ all three decorations! Mai loves you so so so much~","plead":"Waah… Mai saved up {n} decoration(s) with you… they only take one slot. Please keep them~","feed":["Mm… thank you for the hay~","Yummy! Pet me some more~","I love hay from you the most, nuzzle nuzzle~","Mai will follow you forever! Snuggle snuggle~"]},{"idle":["Hmph. I wasn't waiting for you or anything…","{it}… make it or don't, I don't really want it…","The hay ran out. Don't look at me, I'm not picking any…","…Hey, did you eat yet. Just asking…"],"idleNx":"{sec} seconds left. If we don't get the {nx}… whatever, I don't care…","idleDone":"All decorations? Not bad, I guess…","thx":["Hmph, you're kind of useful…","A {it}… fine, I'll take it…","…Th-thanks. Don't get cocky…"],"yay":"…Hmph, you got them all? I'm not happy or anything… my mouth just won't stop smiling…","plead":"…You're really throwing away these {n}? Not that I care. It's just… they'd only take one slot…","feed":["…Leave it there. I'll eat it later…","I-it's okay… I wouldn't say no to another…","…I only eat what you give me. Don't tell anyone…","Hmph… I… I love you too, okay… don't look at me…"]},{"idle":["Grumble grumble… that's my tummy. Still playing?","That {it} looks delicious! I mean useful! Make me one!","Hay is my snack! Pick more!","Did you eat? I've had three meals already, munch"],"idleNx":"No {nx} yet and only {sec} seconds left, like a late delivery!","idleDone":"Full set! Let's celebrate with extra dinner~","thx":["Munch… thanks!","A {it}! Another well-fed day","Yay! I'll reward myself with some hay"],"yay":"Full set! Extra dinner tonight, all the hay we want! Munch munch","plead":"We saved these {n} bite by bite… like the last hash brown. Really not keeping them?","feed":["Munch… tasty!","Another serving! You're my personal chef!","Hay from you tastes the best! Munch munch~","Even if it's my last piece of hay, I'll share half with you!"]},{"idle":["Hey! Still there? Still there? Let's keep going!","{it}! {it}! I want it now! Please!","Not enough hay! Quick, pick some!","Did you eat?! You need energy to play!"],"idleNx":"{sec} seconds left! We can totally get the {nx}! Go!","idleDone":"Everything unlocked!! We're the best team!","thx":["Yay!! You're the best!","Got the {it}! High five!","So fast! One more!"],"yay":"Everything unlocked!! We're the best team in the universe! Again!","plead":"Wait wait! Are {n} decoration(s) just gone?! Keep them in the cabinet, it's just one slot!","feed":["Thanks! Let's go!","Yummy!! We're friends now!","Best friends! High five, high five!","You're the best person in the whole world!! Spin spin!"]}],"aboutHtml":"<h2>Munch House · About this project</h2>\n<p class=\"small\">Diao Yitian　2026.12　Built with Claude Code</p>\n<h3>Why I made it</h3>\n<p>While breaking down the mobile game <i>Romantic Restaurant</i>, I noticed that each new event's decorations replace the old ones, which disappoints players who like collecting. I came up with a \"collection cabinet\" idea, but it couldn't be tested on paper, so I used Claude Code to turn it into a playable prototype.</p>\n<h3>How it plays</h3>\n<ul>\n<li><b>Merge board:</b> pick hay, merge two identical items into the next level, and fill the chinchilla's orders for coins and event points.</li>\n<li><b>Timed events:</b> event points unlock seasonal decorations. When an event ends, you choose whether to keep the old set in the cabinet (2 free slots; the 3rd is reserved as a paid slot).</li>\n<li><b>Economy loop:</b> orders earn coins → upgrade hay picking (higher energy cap, better items) → take bigger orders. Unwanted items can be sold, and spare coins can be used to feed the chinchillas and raise affection (Stranger → Friend → Close → Besties); their reactions grow warmer as affection rises.</li>\n<li><b>Four seasons, four chinchillas:</b> each season brings a chinchilla with its own coat and personality. After 15 seconds of inactivity it starts a conversation, and if you choose not to keep the decorations it tearfully tries to change your mind.</li>\n</ul>\n<h3>What I did and what AI did</h3>\n<table>\n<tr><td><b>Me</b></td><td>Chose the theme and core loop (chinchillas, merge board, the name <i>Munch House</i>, a minimal playable version first); turned the cabinet idea from my breakdown into game rules; generated all art with ChatGPT (chinchillas, items, decorations, backgrounds, icons); proposed and reviewed every iteration: switching from code-drawn to AI-generated chinchillas, a new chinchilla and coat each season, idle questions, the \"really not keeping them?\" win-back, sounds and delivery fireworks, a distinct voice for each chinchilla, rewriting lines because chinchillas are herbivores, coin upgrades, feeding and affection, multiple languages; decided which metrics the stats panel tracks.</td></tr>\n<tr><td><b>Claude Code</b></td><td>Wrote all the code (a single HTML file); automatically cut my generated art sheets into individual items, decorations and icons and removed their white backgrounds, aligning hats and other worn items to each chinchilla image; synthesized sound effects with Web Audio; ran full playthroughs in an automated browser to catch errors; suggested improvements after playtesting (selling items, drag feedback, a tutorial), which I approved before they were built.</td></tr>\n</table>\n<h3>What AI solved for me</h3>\n<ul>\n<li>I can't draw: at first the chinchillas, items and decorations were drawn in code, but they weren't cute enough. I used ChatGPT to generate all the art: 15 chinchilla images (normal, idle question, crying, celebrating), 7 merge items, 12 seasonal decorations, 4 seasonal backgrounds and the coin, energy and cabinet icons. I listed the assets I needed first and wrote one prompt to keep the style consistent.</li>\n<li>No sound assets: synthesized in code.</li>\n<li>Fast iteration: from idea to a playable build within a day; each change could be played within minutes, so I could play and adjust as I went.</li>\n</ul>\n<h3>What the data is for</h3>\n<p>The stats panel records cabinet use rate, win-back rate, event participation, idle questions, hay picking level and more (stored only on this device in the prototype). After launch I would focus on two things: whether the cabinet lowers participation in new events — if it drops noticeably, replacing decorations was itself driving participation and the number of free slots should be adjusted — and conversion on the paid extra slot.</p>\n<h3>Playtest tip</h3>\n<p>Each event lasts 2 minutes. In Stats, tap \"Skip to end of event\" to try the cabinet right away.</p>\n<h3>Copyright</h3>\n<p class=\"small\">Original game prototype · Art generated by the author with ChatGPT · © 2026 Diao Yitian. All rights reserved. For job-application portfolio use only; do not repost or use commercially without permission.</p>","langName":"English"},"ja":{"title":"もぐもぐハウス","sub":"4匹のチンチラと、春夏秋冬をすごそう","start":"ゲームスタート","cont":"つづきから","about":"作品について","note":"オリジナルゲームのプロトタイプ · 素材は作者が ChatGPT で生成 · © 2026 刁屹湉 All rights reserved. 就職活動のポートフォリオ用です。無断転載・商用利用はご遠慮ください。","items":["干し草","草ボール","草マット","木の橋","ジャンプ台","木の小屋","お城"],"sets":{"winter":{"name":"冬のイベント","items":["サンタ帽","イルミネーション","ミニ暖炉"]},"sakura":{"name":"桜まつり","items":["桜のヘアピン","花びらラグ","ピンクの提灯"]},"summer":{"name":"夏まつり","items":["麦わら帽子","スイカクッション","風鈴"]},"autumn":{"name":"収穫祭","items":["もみじリボン","落ち葉の山","かぼちゃランタン"]}},"chins":[{"name":"ムギ","coat":"スタンダードグレー"},{"name":"スミ","coat":"ブラックベルベット"},{"name":"ハナマキ","coat":"モザイク"},{"name":"ユキダマ","coat":"ホワイト"}],"aff":["はじめまして","なかよし","だいすき","ずっといっしょ"],"sndOn":"音 ON","sndOff":"音 OFF","cab":"飾り棚","data":"データ","feed":"ごはん","coin":"コイン","energy":"スタミナ","tag":"{name}（{coat}）♥{aff}","tagShow":" · {set}を飾り中","sellIdle":"いらないアイテムはここにドラッグして売却","sellDrag":"ここで{it}を売る · +{n} コイン","sellTap":"タップで{it}を売る · +{n} コイン","sold":"{it}を売却 +{n} コイン","gen":"干し草をとる","upMax":"干し草 Lv{lv}（最大）：スタミナ上限 {cap}、草ボール {p2}%、草マット {p3}%","up":"干し草とりをレベルアップ Lv{lv}→{nx}","upCost":"{n} コイン","upDet":"スタミナ上限 {cap}→{ncap}、草ボール {p2}%→{np2}%","upDet3":"、草マット {p3}%→{np3}%","upDone":"干し草とりが Lv{lv} になった！","full":"マスがいっぱい！先に合成しよう","coinN":"{n} コイン","deliver":"わたす","bonus":"ボーナス +{n} コイン","unlock":"「{it}」をゲット","evInfo":"イベントpt {p}/{g} · 次：{it}","evDone":"ぜんぶゲット！これからのptはコインに変わるよ","left":"残り {t}","endT":"{set}が終わったよ","endP":"新イベント「{next}」がスタート。今の飾りは入れ替わります。<br>「{set}」の飾り {n} 個を飾り棚にしまいますか？しまった飾りは1マスにまとまり、お部屋の場所をとらず、いつでも飾り直せます。","no":"しまわない","yes":"棚にしまう","fullT":"棚がいっぱい","fullP":"無料のマスは {n} つだけ。「{set}」と入れ替えるセットを選んでね：","pieces":"飾り {n} 個","replace":"これと入れ替え","paid":"有料の追加マス","paidNo":"プロトタイプでは未実装","noKeep":"やっぱりしまわない","pleadT":"ほんとうにしまわないの…？","no3":"しまわない","yes3":"やっぱりしまう","newSeason":"「{set}」スタート！今回いっしょにいるのは{name}だよ","cabP":"イベント終了時に残した飾りはここに入ります。1セット1マス。","empty":"空き","hide":"しまう","place":"お部屋に飾る","close":"閉じる","dataT":"データ","dataP":"リリース後に見る指標です。プロトタイプではこの端末だけに記録します。","m":["棚の利用率（しまった / 聞かれた）","イベント参加率（参加 / 開始）","引き止め成功率（「ほんとうにしまわないの？」のあと残した）","チンチラの声かけ回数","棚から飾り直した回数","干し草とりレベル","ごはんをあげた回数","なかよし度","イベント完全達成回数","売ったアイテム","完了した注文","合成回数"],"noLog":"まだ記録がありません","skip":"イベント終了までスキップ","reset":"はじめから","yayT":"目標ぜんぶ達成！","yayB":"やったー","tut":["こんにちは〜ムギだよ！下の「干し草をとる」をタップして、干し草をとってきて〜","わぁ〜同じ干し草を2つ重ねると、草ボールになるよ","注文が光ったよ！「わたす」をタップするとコインがもらえるよ〜"],"tutDone":"できたね！イベントptをためると飾りがもらえるよ〜","feedNo":"コインが足りないよ。先に注文をこなそう","affUp":"{name}との関係が「{a}」になった","lang":"言語","logUnlock":"{it} をゲット","logEnd":"{set} 終了、{n}/3 個ゲット","logFullSkip":"棚がいっぱいで、しまわなかった","logReplace":"{old} を {set} と入れ替え","logSaved":"引き止められて、しまった","logNoKeep":"{set} をしまわなかった","logKeep":"{set} を棚にしまった","logSwap":"{set} を飾り直した","logSold":"{it} を売却","logUp":"干し草とり Lv{lv}","logDone":"{set} 完全達成","logAff":"{name} のなかよし度：{a}","voices":[{"idle":["うぅ…ムギのこと忘れちゃった〜？","ムギ、{it}がほしいな〜おねがい〜","干し草がもうなくなりそう〜ちょっとだけとってきて〜","ごはんちゃんと食べた〜？"],"idleNx":"{nx}まだもらってないの…あと {sec} 秒しかないよぉ","idleDone":"飾りぜんぶそろったよ！棚を見にいこ〜","thx":["ありがと〜だいすき！","わぁ〜{it}だ！すりすり","えへへ、ムギうれしい〜"],"yay":"やった〜飾り3つぜんぶゲット！ムギ、あなたがだいだいだいすき〜","plead":"うぅ…ムギといっしょに集めた飾り {n} 個…棚なら1マスだけだよ、しまっておこ〜？","feed":["んん…干し草ありがと〜","おいしい！もっとなでなでして〜","あなたがくれる干し草がいちばんすき、すりすり〜","ムギ、ずーっとついていく！ぎゅ〜〜"]},{"idle":["ふん、べつに待ってたわけじゃないし…","{it}…作っても作らなくてもいいけど、べつにほしくないし…","干し草なくなった。こっち見ないで、とりにいかないから…","…ねえ、ごはん食べた？ ちょっと聞いただけ…"],"idleNx":"あと {sec} 秒。{nx}もらえなくても…べつにいいけど…","idleDone":"飾りそろった？ まあまあね、やるじゃん…","thx":["ふん、ちょっとは役に立つじゃん…","{it}…しかたないから、もらってあげる…","…あ、ありがと。調子にのらないでよ…"],"yay":"…ふん、ぜんぶそろった？ べつにうれしくないし…口元がゆるむだけ…","plead":"…ほんとにこの {n} 個すてるの？ べつに惜しくないけど…棚なら1マスだけなのに…","feed":["…そこに置いといて。あとで食べるから…","ま、まあまあね…もう1本くれてもいいけど…","…あなたがくれるのしか食べないから。だれにも言わないで…","ふん…わ、わたしも…だいすきだし…こっち見ないで…"]},{"idle":["ぐぅ〜…おなかの音だよ。まだ遊ぶ？","{it}おいしそう！じゃなくて、べんり！早く作って〜","干し草はおやつ！もっととって！","ごはん食べた？ ぼくはもう3回食べたよ、もぐもぐ"],"idleNx":"{nx}まだだよ、あと {sec} 秒、出前がおくれそうなかんじ！","idleDone":"飾りコンプ！今夜はごちそうでお祝いしよ〜","thx":["もぐもぐ…ありがと！","{it}！今日もおなかいっぱい","やった！ごほうびに干し草1本"],"yay":"ぜんぶそろった！今日はごちそう、干し草食べほうだい！もぐもぐもぐ","plead":"この {n} 個はひと口ずつためてきたのに…最後のハッシュポテトみたいに、ほんとにしまわないの？","feed":["もぐもぐ…おいしい！","おかわり！あなたはぼく専属のシェフだね！","あなたの干し草がいちばんおいしい！もぐもぐ〜","最後の干し草1本でも、半分こしてあげる！"]},{"idle":["ねえ！いる？いる？もっとやろうよ！","{it}！{it}！いますぐほしい！おねがい！","干し草がたりない！はやくはやく！","ごはん食べた！？食べないと遊べないよ！"],"idleNx":"あと {sec} 秒！{nx}ぜったいとれる！いけー！","idleDone":"ぜんぶゲット！！最強コンビだね！","thx":["やったー！！最高！","{it}ゲット！ハイタッチ！","はやっ！もう1回！"],"yay":"ぜんぶゲット！！宇宙最強コンビ！もう1周いこう！","plead":"まってまって！{n} 個の飾りがなくなっちゃうの！？棚にしまおうよ、1マスだけ！","feed":["ありがと！いくぞー！","おいしい！！もう友だちだね！","親友だよ！ハイタッチハイタッチ！","あなたは世界一さいこうの人！！くるくる〜！"]}],"aboutHtml":"<h2>もぐもぐハウス · 作品について</h2>\n<p class=\"small\">刁屹湉　2026.12　Claude Code で制作</p>\n<h3>作ったきっかけ</h3>\n<p>スマホゲーム『浪漫餐庁（ロマンチックレストラン）』を分析していて、新イベントの飾りが古い飾りと入れ替わってしまい、集めるのが好きなプレイヤーががっかりしやすいことに気づきました。「飾り棚」という案を考えましたが、紙の上では検証できないので、Claude Code で遊べるプロトタイプにしました。</p>\n<h3>遊び方</h3>\n<ul>\n<li><b>マス目合成：</b>干し草をとり、同じアイテムを2つ合わせてレベルアップ。チンチラの注文にこたえてコインとイベントptをもらいます。</li>\n<li><b>期間限定イベント：</b>イベントptで季節の飾りを解放。イベント終了時に、古い飾りを棚にしまうか選べます（無料2マス、3マス目は有料拡張用）。</li>\n<li><b>経済のサイクル：</b>注文でコインをかせぐ → 干し草とりをレベルアップ（スタミナ上限と良いアイテムの確率が上がる）→ 大きな注文にこたえる。いらないアイテムは売却でき、余ったコインでチンチラにごはんをあげるとなかよし度が上がり（はじめまして → なかよし → だいすき → ずっといっしょ）、反応がどんどん甘くなります。</li>\n<li><b>四季と4匹のチンチラ：</b>季節ごとに毛色も性格もちがうチンチラが登場。15秒操作しないと話しかけてきて、飾りをしまわないと選ぶと涙目で引き止めます。</li>\n</ul>\n<h3>わたしがしたこと、AI がしたこと</h3>\n<table>\n<tr><td><b>わたし</b></td><td>テーマと遊び方を決める（チンチラ、マス目合成、タイトル『もぐもぐハウス』、まず最小限で遊べる版）；分析で考えた棚の案をゲームのルールにする；ChatGPT ですべての素材を生成（チンチラ、アイテム、飾り、背景、アイコン）；毎回の改善を提案・確認：チンチラをコード描画から AI 生成画像へ、季節ごとのチンチラと毛色、話しかけ、「ほんとうにしまわないの？」の引き止め、効果音と花火、チンチラごとの話し方、草食動物なのでセリフを修正、コインでのレベルアップ、ごはんとなかよし度、多言語対応；データ画面で見る指標を決める。</td></tr>\n<tr><td><b>Claude Code</b></td><td>すべてのコードを書く（HTML ファイル1つ）；わたしが生成した素材シートを自動で1つずつのアイテム・飾り・アイコンに切り分けて白背景を消し、帽子などを各チンチラ画像の頭の位置に合わせる；Web Audio で効果音を合成；自動ブラウザで最後まで遊んでエラーを確認；試遊後に改善案を出す（アイテム売却、ドラッグの反応、チュートリアル）。わたしが確認してから実装。</td></tr>\n</table>\n<h3>AI が解決してくれたこと</h3>\n<ul>\n<li>絵が描けない：最初はチンチラもアイテムも飾りもコードで描いていましたが、かわいさが足りないので ChatGPT ですべての素材を生成しました：チンチラ画像 15 枚（ふだん、話しかけ、泣き顔、お祝い）、合成アイテム 7 個、季節の飾り 12 個、季節の背景 4 枚、コイン・スタミナ・棚のアイコン。必要な素材を先に整理し、絵柄がそろうように1つのプロンプトにまとめました。</li>\n<li>効果音の素材がない：コードで合成。</li>\n<li>改善が速い：アイデアから遊べる版まで1日以内。毎回の変更が数分で遊べるので、遊びながら直せました。</li>\n</ul>\n<h3>データの見方</h3>\n<p>データ画面では棚の利用率、引き止め成功率、イベント参加率、話しかけ回数、干し草とりレベルなどを記録します（プロトタイプではこの端末だけ）。リリース後に見たいのは2点：棚によって新イベントの参加率が下がらないか——大きく下がるなら「入れ替え」自体が参加をうながしていたということなので、無料マス数を調整する；そして有料追加マスの転換率です。</p>\n<h3>試遊のヒント</h3>\n<p>1イベントは2分です。「データ」の「イベント終了までスキップ」で、すぐに棚を体験できます。</p>\n<h3>著作権について</h3>\n<p class=\"small\">オリジナルゲームのプロトタイプ · 素材は作者が ChatGPT で生成 · © 2026 刁屹湉 All rights reserved. 就職活動のポートフォリオ用です。無断転載・商用利用はご遠慮ください。</p>","langName":"日本語"}};
+let LANG='';try{LANG=localStorage.getItem('chinLang')||''}catch(e){}
+if(!I18N[LANG]){const n=(navigator.language||'').toLowerCase();LANG=/^zh-(tw|hk|mo|hant)/.test(n)?'tw':n.startsWith('ja')?'ja':n.startsWith('en')?'en':'zh'}
+let L=I18N[LANG],NAMES=[];
+const fm=(s,v)=>{if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const t=(k,v)=>fm(L[k],v);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const SETS=[{id:'winter'},{id:'sakura'},{id:'summer'},{id:'autumn'}];
+/* poses: image, head-top x/y and chin x/y in 600px image coords, decoration scale */
+const PZ=(img,x,y,cx,cy,k,tear)=>{const off=Math.max(0,Math.min(210,y-60));return{img:'c_'+img+'.jpg',off,hx:x*.65,hy:(y-off)*.65,nx:cx*.65,ny:Math.min(290,(cy-off)*.65),k,tear}};
+const CHINS=[
+ {p:{yay:'c_grey_yay.jpg',normal:PZ('grey_eat',300,150,300,400,1.35),ask:PZ('grey_peek',285,70,300,390,1.35),sad:PZ('grey_sad',330,80,360,400,1.4)}},
+ {p:{yay:'c_black_yay.jpg',normal:PZ('black_sleep',240,190,160,500,1.1),ask:PZ('black_ask',300,170,280,460,1.3),sad:PZ('black_sad',300,120,300,440,1.4)}},
+ {p:{yay:'c_mosaic_yay.jpg',normal:PZ('mosaic_heart',300,130,240,340,1.3),sad:PZ('mosaic_sad',300,100,220,380,1.4)}},
+ {p:{yay:'c_white_yay.jpg',normal:PZ('white_drink',260,90,280,340,1.1),ask:PZ('white_ask',285,70,280,368,1.3),sad:PZ('white_sad',306,55,306,384,1.3)}}];
+const pose=(c,m)=>c.p[m]||c.p.normal;
+const chinNow=()=>CHINS[S.ev%4];
+const IDLE=15000;
+const GOALS=[3,6,10];
+/* 摘干草 upgrades: cost, energy cap, chance of 草球 / 草垫 */
+const GEN=[null,{cost:30,cap:20,p2:.12,p3:0},{cost:60,cap:24,p2:.25,p3:0},{cost:120,cap:28,p2:.35,p3:.05},{cost:200,cap:32,p2:.4,p3:.12},{cost:0,cap:36,p2:.4,p3:.2}];
+const gLv=()=>(S&&S.gen)||1,EM=()=>GEN[gLv()].cap;
+const $=id=>document.getElementById(id);
+let S;
+function fresh(){return{board:Array(COLS*ROWS).fill(0).map((_,i)=>[0,3,8,14].includes(i)?1:i==20?2:0),coins:0,gen:1,aff:[0,0,0,0],energy:20,eTime:Date.now(),
+  ev:0,evStart:Date.now(),pts:0,cab:[],show:null,orders:[2,mkOrder(2)],tut:0,
+  st:{orders:0,merges:0,evStarted:1,evJoined:0,asked:0,kept:0,swaps:0},log:[]}}
+const REWARD=[0,0,10,15,20,25,45,90],SELL=[0,1,2,4,8,15,30,60];
+function mkOrder(ex){const lv=(S&&S.gen)||1,max=lv>=5?7:lv>=3?6:5;let l;do{l=2+Math.floor(Math.random()*(max-1))}while(l===ex);return l}
+const twoOrders=()=>{const a=mkOrder();return[a,mkOrder(a)]};
+function load(){try{const v=JSON.parse(localStorage.getItem('chin1'));if(v&&v.board)return v}catch(e){}return null}
+function save(){try{localStorage.setItem('chin1',JSON.stringify(S))}catch(e){}}
+function log(t){const d=new Date();S.log.unshift(`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} ${t}`);S.log.length=Math.min(S.log.length,40)}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),1600)}
+
+/* item icons: one small svg per level */
+function icon(l){return `<img src="i${l}.png" alt="${NAMES[l]}" draggable="false">`}
+
+/* room scene: chinchilla 麦麦 + decorations of the shown set */
+/* where each season's three decorations go: 0 is worn, 1 and 2 sit in the room */
+const DPOS={winter:[null,{x:318,y:42,w:120},{x:330,y:248,w:84}],
+ sakura:[null,{x:195,y:276,w:200},{x:52,y:236,w:70}],
+ summer:[null,{x:70,y:268,w:100},{x:345,y:40,w:56}],
+ autumn:[null,{x:110,y:280,w:130},{x:330,y:258,w:90}]};
+function deco(id,n,m){
+ const o=[],c=pose(chinNow(),m||'normal'),k=c.k;
+ const img=(i,x,y,w)=>`<image href="d_${id}${i}.png" x="${(x-w/2).toFixed(1)}" y="${(y-w/2).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}"/>`;
+ for(let i=1;i<3;i++)if(n>i){const p=DPOS[id][i];o.push(img(i,p.x,p.y,p.w))}
+ if(n>0){
+  if(id==='winter')o.push(img(0,c.hx,c.hy-14*k,70*k));
+  if(id==='sakura')o.push(img(0,c.hx+38*k,c.hy+8*k,48*k));
+  if(id==='summer')o.push(img(0,c.hx,c.hy-6*k,86*k));
+  if(id==='autumn')o.push(img(0,c.nx,c.ny,44*k));
+ }
+ return o.join('')}
+/* chinchilla: c = coat, mood normal | sad | ask */
+function chin(c,mood){const q=pose(c,mood);
+ let fx='';
+ if(q.tear){const x=q.tear[0]*.65,y=(q.tear[1]-q.off)*.65;fx=`<rect width="390" height="300" fill="#ffd6e2" opacity=".22"/>`+[[x-10,y+12],[x+14,y+18],[x-2,y+30]].map(([a,b])=>`<path d="M${a} ${b}q-6 10 0 14q6-4 0-14z" fill="#8fd0ff" stroke="#fff" stroke-width="1.5"/>`).join('')+`<text x="${x+40}" y="${y-20}" font-size="22" fill="#5aa9e6" font-weight="700">!!</text>`}
+ return `<g class="${mood==='ask'?'bob':''}"><image href="${q.img}" x="0" y="${-q.off*.65}" width="390" height="390" preserveAspectRatio="xMidYMid slice"/></g>${fx}`}
+const SADF='';
+let mood='normal';
+function room(){
+ const sh=S.show?S.cab.find(c=>c.id===S.show):null;
+ const id=sh?sh.id:curSet().id, n=sh?sh.n:unlocked();
+ const c=chinNow();$('tag').textContent=t('tag',{name:c.name,coat:c.coat,aff:AFFN[affLv()]})+(sh?t('tagShow',{set:setName(id)}):'');$('feed').innerHTML=`${t('feed')} <img class="ui" src="u_coin.png" alt="${t('coin')}">${FEED}`;
+ $('room').innerHTML=`<svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice">
+ ${chin(c,mood)}
+ ${deco(id,n,mood)}
+</svg>`}
+const setName=id=>L.sets[id].name;
+const curSet=()=>SETS[S.ev%4];
+const unlocked=()=>GOALS.filter(g=>S.pts>=g).length;
+
+/* board */
+let sel=-1,from=-1;
+function drawBoard(pop){
+ $('board').innerHTML=S.board.map((l,i)=>`<div class="c${i===sel?' sel':''}${i===pop?' pop':''}" data-i="${i}">${l?icon(l)+`<span class="lv">${l}</span>`:''}</div>`).join('')}
+function act(a,b){
+ if(a===b){sel=sel===a?-1:a;return drawBoard()}
+ const A=S.board[a],B=S.board[b];
+ if(!A)return;
+ if(B===A&&A<7){S.board[a]=0;S.board[b]=A+1;S.st.merges++;sel=-1;snd('merge');if(S.tut===1){S.tut=2;tutShow()}save();drawBoard(b);drawOrders();return}
+ if(!B){S.board[b]=A;S.board[a]=0;sel=-1;save();return drawBoard()}
+ sel=b;drawBoard()}
+const cellAt=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);const c=t&&t.closest('.c');return c?+c.dataset.i:-1};
+let drag=null;
+const overSell=e=>{const r=$('sell').getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
+function hint(l,ex){document.querySelectorAll('.c').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('hint',!!l&&l<7&&i!==ex&&S.board[i]===l)})}
+$('board').addEventListener('pointerdown',e=>{from=cellAt(e);drag=from>=0&&S.board[from]?{i:from,x:e.clientX,y:e.clientY,on:false}:null});
+document.addEventListener('pointermove',e=>{if(!drag)return;
+ if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.on=true;$('ghost').innerHTML=icon(S.board[drag.i]);$('ghost').hidden=false;hint(S.board[drag.i],drag.i);drawSell(S.board[drag.i])}
+ if(drag.on){$('ghost').style.transform=`translate(${e.clientX-28}px,${e.clientY-28}px)`;$('sell').classList.toggle('over',overSell(e))}});
+document.addEventListener('pointerup',e=>{const d=drag;drag=null;$('ghost').hidden=true;$('sell').classList.remove('over');
+ if(from<0)return;const f=from;from=-1;
+ if(d&&d.on){hint(0);if(overSell(e)){sell(f);return}}
+ const to=cellAt(e);if(to<0){drawSell();return}
+ if(f===to){if(sel>=0&&sel!==to)act(sel,to);else act(to,to)}else act(f,to);drawSell()});
+function drawSell(dl){const l=dl||(sel>=0?S.board[sel]:0);const b=$('sell');
+ b.classList.toggle('armed',!dl&&!!l);b.textContent=l?t(dl?'sellDrag':'sellTap',{it:NAMES[l],n:SELL[l]}):t('sellIdle')}
+function sell(i){const l=S.board[i];if(!l)return;S.board[i]=0;S.coins+=SELL[l];S.st.sold=(S.st.sold||0)+1;sel=-1;snd('spawn');toast(t('sold',{it:NAMES[l],n:SELL[l]}));log(t('logSold',{it:NAMES[l]}));save();drawBoard();drawSell();drawGen();drawOrders()}
+$('sell').onclick=()=>{if(sel>=0&&S.board[sel])sell(sel)};
+
+/* energy + generator */
+function tickEnergy(){const now=Date.now();while(S.energy<EM()&&now-S.eTime>=EREGEN){S.energy++;S.eTime+=EREGEN}if(S.energy>=EM())S.eTime=now}
+function drawGen(){$('gen').innerHTML=`${t('gen')} <img class="ui" src="u_bolt.png" alt="${t('energy')}">${S.energy}/${EM()}`;$('gen').disabled=S.energy<1;$('coins').innerHTML=`<img class="ui" src="u_coin.png" alt="${t('coin')}"> ${S.coins}`;
+ const lv=gLv(),g=GEN[lv],nx=GEN[lv+1],u=$('up');
+ const P=x=>Math.round(x*100);if(!nx){u.textContent=t('upMax',{lv,cap:g.cap,p2:P(g.p2),p3:P(g.p3)});u.disabled=true;return}
+ u.innerHTML=`<b>${t('up',{lv,nx:lv+1})}</b> · ${t('upCost',{n:g.cost})}<br><span class="small">${t('upDet',{cap:g.cap,ncap:nx.cap,p2:P(g.p2),np2:P(nx.p2)})}${nx.p3?t('upDet3',{p3:P(g.p3),np3:P(nx.p3)}):''}</span>`;
+ u.disabled=S.coins<g.cost}
+$('gen').onclick=()=>{const empty=S.board.map((l,i)=>l?-1:i).filter(i=>i>=0);
+ if(!empty.length)return toast(t('full'));if(S.energy<1)return;
+ if(S.energy===EM())S.eTime=Date.now();S.energy--;const i=empty[Math.floor(Math.random()*empty.length)];
+ {const g=GEN[gLv()],r=Math.random();S.board[i]=r<g.p3?3:r<g.p3+g.p2?2:1}snd('spawn');if(S.tut===0){S.tut=1;tutShow()}save();drawBoard(i);drawGen();drawOrders()};
+
+/* orders */
+function drawOrders(){
+ $('orders').innerHTML=S.orders.map((l,k)=>{const has=S.board.includes(l);
+  return `<div class="ord">${icon(l)}<div><b>${NAMES[l]}</b><br><span class="small">${t('coinN',{n:REWARD[l]})}</span></div><button class="${has?'go':''}" data-k="${k}" ${has?'':'disabled'}>${t('deliver')}</button></div>`}).join('')}
+$('orders').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k,l=S.orders[k],i=S.board.indexOf(l);if(i<0)return;
+ const r=b.getBoundingClientRect();fire(r.left+r.width/2,r.top,false);snd('deliver');say(fm(pick(voice().thx),{it:NAMES[l]}),2200);const before=unlocked();S.board[i]=0;S.coins+=REWARD[l];S.energy=Math.min(EM(),S.energy+2);S.aff=S.aff||[0,0,0,0];S.aff[S.ev%4]+=2;if(before>=3){S.coins+=(l-1)*3;setTimeout(()=>toast(t('bonus',{n:(l-1)*3})),600)}S.pts+=l-1;S.st.orders++;if(S.pts>0&&S.pts-(l-1)<=0)S.st.evJoined++;
+ S.orders[k]=mkOrder(S.orders[1-k]);if(S.tut===2){S.tut=3;setTimeout(tutShow,2300)}const now=unlocked();if(now===3&&before<3)setTimeout(celebrate,900);if(now>before){setTimeout(()=>{snd('unlock');const rr=$('room').getBoundingClientRect();fire(rr.left+rr.width/2,rr.top+rr.height/2,true)},350);toast(t('unlock',{it:curSet().items[now-1]}));log(t('logUnlock',{it:curSet().items[now-1]}))}
+ save();drawBoard();drawOrders();drawGen();drawEvent();room()});
+
+/* events */
+function drawEvent(){const set=curSet(),n=unlocked(),next=GOALS[n];
+ $('evName').textContent=set.name;
+ $('evInfo').textContent=next?t('evInfo',{p:S.pts,g:next,it:set.items[n]}):t('evDone');
+ $('evBar').style.width=Math.min(100,S.pts/GOALS[2]*100)+'%';
+ const left=Math.max(0,EVLEN-(Date.now()-S.evStart));$('evTime').textContent=t('left',{t:`${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`})}
+let asking=false;
+function endEvent(){const set=curSet(),n=unlocked(),nextSet={name:setName(SETS[(S.ev+1)%4].id)};
+ log(t('logEnd',{set:set.name,n}));
+ if(n===0){startNext();return}
+ asking=true;S.st.asked++;
+ modal(`<h2>${t('endT',{set:set.name})}</h2><p>${t('endP',{next:nextSet.name,set:set.name,n})}</p>
+ <div class="row2"><button id="no">${t('no')}</button><button class="go" id="yes">${t('yes')}</button></div>`);
+ const keepFn=()=>{const full=S.cab.length>=FREE_SLOTS;
+  if(full){modal(`<h2>${t('fullT')}</h2><p>${t('fullP',{n:FREE_SLOTS,set:set.name})}</p><div class="slots">${S.cab.map((c,i)=>`<div class="slot full"><b>${setName(c.id)}</b><span class="small">${t('pieces',{n:c.n})}</span><button class="go" data-r="${i}">${t('replace')}</button></div>`).join('')}<div class="slot">🔒<span>${t('paid')}</span><span class="small">${t('paidNo')}</span></div></div><div class="row2"><button id="no2">${t('noKeep')}</button></div>`);
+   $('no2').onclick=()=>{log(t('logFullSkip'));close();startNext()};
+   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const old=S.cab.splice(+b.dataset.r,1)[0];log(t('logReplace',{set:set.name,old:setName(old.id)}));keep(set.id,n)});return}
+  keep(set.id,n)};
+ $('yes').onclick=keepFn;
+ $('no').onclick=()=>{S.st.plead=(S.st.plead||0)+1;snd('sad');
+  modal(`<div class="sad"><svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice">${chin(chinNow(),'sad')}${deco(set.id,n,'sad')}</svg></div><h2>${t('pleadT')}</h2><p>${fm(voice().plead,{n})}</p>
+  <div class="row2"><button id="no3">${t('no3')}</button><button class="go" id="yes3">${t('yes3')}</button></div>`);
+  $('yes3').onclick=()=>{S.st.saved=(S.st.saved||0)+1;log(t('logSaved'));keepFn()};
+  $('no3').onclick=()=>{log(t('logNoKeep',{set:set.name}));close();startNext()};}
+ }
+function keep(id,n){S.cab=S.cab.filter(c=>c.id!==id);S.cab.push({id,n});S.st.kept++;log(t('logKeep',{set:setName(id)}));close();startNext()}
+function startNext(){asking=false;S.ev++;S.pts=0;S.evStart=Date.now();S.show=null;S.st.evStarted++;S.orders=twoOrders();save();renderAll();toast(t('newSeason',{set:curSet().name,name:chinNow().name}))}
+
+/* modals */
+function modal(h){$('modal').innerHTML=`<div class="modal"><div class="box">${h}</div></div>`}
+function close(){$('modal').innerHTML=''}
+$('cabBtn').onclick=()=>{
+ const slots=Array.from({length:3},(_,i)=>{const c=S.cab[i];
+  if(i>=FREE_SLOTS)return `<div class="slot">🔒<span>${t('paid')}</span><span class="small">${t('paidNo')}</span></div>`;
+  if(!c)return `<div class="slot"><span class="small">${t('empty')}</span></div>`;
+  const on=S.show===c.id;return `<div class="slot full"><b>${setName(c.id)}</b><span class="small">${t('pieces',{n:c.n})}</span><button data-id="${c.id}" class="${on?'':'go'}">${on?t('hide'):t('place')}</button></div>`}).join('');
+ modal(`<h2>${t('cab')}</h2><p class="small">${t('cabP')}</p><div class="slots">${slots}</div><div class="row2"><button id="cx">${t('close')}</button></div>`);
+ $('cx').onclick=close;
+ document.querySelectorAll('.slot button').forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(S.show===id)S.show=null;else{S.show=id;S.st.swaps++;log(t('logSwap',{set:setName(id)}))}save();room();$('cabBtn').onclick()})};
+$('dataBtn').onclick=()=>{const t=S.st,pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+ modal(`<h2>${L.dataT}</h2><p class="small">${L.dataP}</p><div class="langs" id="langs2"></div><table>
+ <tr><td>${L.m[0]}</td><td>${pct(t.kept,t.asked)}</td></tr>
+ <tr><td>${L.m[1]}</td><td>${pct(t.evJoined,t.evStarted)}</td></tr>
+ <tr><td>${L.m[2]}</td><td>${pct(t.saved||0,t.plead||0)}</td></tr>
+ <tr><td>${L.m[3]}</td><td>${t.idle||0}</td></tr>
+ <tr><td>${L.m[4]}</td><td>${t.swaps}</td></tr>
+ <tr><td>${L.m[5]}</td><td>Lv${gLv()}</td></tr>
+ <tr><td>${L.m[6]}</td><td>${t.feeds||0}</td></tr>
+ <tr><td>${L.m[7]}</td><td>${CHINS.map((c,i)=>c.name+' '+((S.aff||[])[i]||0)).join(' · ')}</td></tr>
+ <tr><td>${L.m[8]}</td><td>${t.done||0}</td></tr>
+ <tr><td>${L.m[9]}</td><td>${t.sold||0}</td></tr>
+ <tr><td>${L.m[10]}</td><td>${t.orders}</td></tr>
+ <tr><td>${L.m[11]}</td><td>${t.merges}</td></tr></table>
+ <div class="log">${S.log.map(x=>`<div>${x.replace(/</g,'&lt;')}</div>`).join('')||L.noLog}</div>
+ <div class="row2"><button id="about2">${L.about}</button><button id="skip">${L.skip}</button><button id="rst">${L.reset}</button><button class="go" id="cx">${L.close}</button></div>`);
+ langBtns('langs2',()=>$('dataBtn').onclick());$('cx').onclick=close;$('about2').onclick=()=>$('aboutBtn').onclick();$('skip').onclick=()=>{close();S.evStart=Date.now()-EVLEN};
+ $('rst').onclick=()=>{S=fresh();save();close();renderAll()}};
+
+let AC,muted=false;try{muted=localStorage.getItem('chinMute')==='1'}catch(e){}
+function snd(type){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+ const tone=(f,st,dur,typ,vol,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=typ||'sine';o.frequency.setValueAtTime(f,t+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+st+dur);
+  g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(vol||.1,t+st+.01);g.gain.exponentialRampToValueAtTime(.001,t+st+dur);o.connect(g).connect(AC.destination);o.start(t+st);o.stop(t+st+dur+.05)};
+ const S2={spawn:()=>tone(520,0,.09,'triangle',.07,640),merge:()=>{tone(440,0,.12,'sine',.12,880);tone(990,.09,.14,'sine',.07)},
+  deliver:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.28,'triangle',.09)),unlock:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,i*.06,.35,'sine',.08)),
+  sad:()=>{tone(392,0,.4,'sine',.09,330);tone(330,.32,.6,'sine',.09,262)},ask:()=>{tone(660,0,.1,'sine',.07);tone(880,.12,.16,'sine',.07)},tap:()=>tone(300,0,.05,'triangle',.05)};
+ S2[type]&&S2[type]()}catch(e){}}
+$('up').onclick=()=>{const lv=gLv(),g=GEN[lv];if(!GEN[lv+1]||S.coins<g.cost)return;S.coins-=g.cost;S.gen=lv+1;S.energy=Math.min(EM(),S.energy+4);S.st.ups=(S.st.ups||0)+1;
+ log(t('logUp',{lv:lv+1}));snd('unlock');const r=$('up').getBoundingClientRect();fire(r.left+r.width/2,r.top,false);toast(t('upDone',{lv:lv+1}));save();drawGen()};
+$('mute').onclick=()=>{muted=!muted;try{localStorage.setItem('chinMute',muted?'1':'0')}catch(e){}drawMute();snd('tap')};
+function drawMute(){$('mute').textContent=muted?t('sndOff'):t('sndOn')}
+const fx=$('fx'),cx=fx.getContext('2d');let parts=[],raf=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fire(x,y,big,pal){if(reduce)return;const cols=pal||['#ff5c7a','#ffd34e','#7fd3ff','#9be27f','#c79bff'];
+ for(let b=0;b<(big?3:2);b++){const ox=x+(b?(Math.random()-.5)*120:0),oy=y-(b?40+Math.random()*60:0),col=cols[(Math.random()*5)|0];
+  for(let i=0;i<26;i++){const a=i/26*Math.PI*2,v=1.6+Math.random()*2.4;parts.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col:Math.random()<.3?'#fff':col,d:b*6})}}
+ if(!raf)raf=requestAnimationFrame(step)}
+function step(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio;cx.scale(devicePixelRatio,devicePixelRatio);
+ parts=parts.filter(p=>p.life>0);parts.forEach(p=>{if(p.d>0){p.d--;return}p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.98;p.life-=.022;cx.globalAlpha=Math.max(0,p.life);cx.fillStyle=p.col;cx.beginPath();cx.arc(p.x,p.y,2.6,0,7);cx.fill()});
+ raf=parts.length?requestAnimationFrame(step):0;if(!raf)cx.clearRect(0,0,fx.width,fx.height)}
+let lastAct=Date.now();
+document.addEventListener('pointerdown',e=>{lastAct=Date.now();if(mood==='ask'&&!e.target.closest('#bub')){$('bub').hidden=true;mood='normal';room()}});
+const voice=()=>L.voices[S.ev%4];
+function idleLine(){const set=curSet(),n=unlocked(),left=Math.max(0,EVLEN-(Date.now()-S.evStart));
+ const v=voice(),it=NAMES[S.orders[0]];
+ return pick([...v.idle.map(x=>fm(x,{it})),n<3?fm(v.idleNx,{nx:set.items[n],sec:Math.ceil(left/1000)}):v.idleDone])}
+let bubT=0;
+function say(t,ms){$('bub').textContent=t;$('bub').hidden=false;clearTimeout(bubT);if(ms)bubT=setTimeout(()=>{if(mood!=='ask')$('bub').hidden=true},ms)}
+$('bub').onclick=()=>{if(tutOn())return;$('bub').hidden=true;mood='normal';lastAct=Date.now();room()};
+const TUT=['gen','board','orders'];
+function tutShow(){['gen','board','orders'].forEach(id=>$(id).classList.remove('pulse'));
+ if(S.tut===undefined||S.tut>3)return;
+ if(S.tut===3){S.tut=4;save();say(t('tutDone'),3500);return}
+ $(TUT[S.tut]).classList.add('pulse');say(L.tut[S.tut])}
+const tutOn=()=>S.tut!==undefined&&S.tut<4;
+$('aboutBtn').onclick=()=>{$('start').style.zIndex=4;modal(`<div class="about">${L.aboutHtml}</div><div class="row2"><button class="go" id="cx">${t('close')}</button></div>`);$('cx').onclick=()=>{close();$('start').style.zIndex=''}};
+function celebrate(){if(asking)return;const c=chinNow();S.st.done=(S.st.done||0)+1;log(t('logDone',{set:curSet().name}));save();
+ modal(`<img src="${c.p.yay}" alt="" style="width:100%;border-radius:14px;display:block"><h2 style="margin-top:12px">${t('yayT')}</h2><p>${voice().yay}</p><div class="row2"><button class="go" id="cx">${t('yayB')}</button></div>`);
+ $('cx').onclick=close;snd('unlock');setTimeout(()=>snd('deliver'),300);
+ const r=document.querySelector('.box').getBoundingClientRect();fire(r.left+r.width*.25,r.top+60,true);setTimeout(()=>fire(r.left+r.width*.75,r.top+90,true),350)}
+/* affection: feeding with coins makes each chinchilla closer to you */
+const FEED=20,AFF=[0,30,80,150];let AFFN=[];
+const affOf=()=>((S.aff||[0,0,0,0])[S.ev%4]),affLv=()=>AFF.filter(a=>affOf()>=a).length-1;
+$('feed').onclick=()=>{if(S.coins<FEED){toast(t('feedNo'));return}
+ const lv0=affLv();S.coins-=FEED;S.aff=S.aff||[0,0,0,0];S.aff[S.ev%4]+=10;S.st.feeds=(S.st.feeds||0)+1;const lv=affLv();
+ say(voice().feed[lv],2600);snd('merge');const r=$('room').getBoundingClientRect();fire(r.left+r.width/2,r.top+r.height*.45,false,['#ff5c7a','#ff9db5','#ffc2d1','#fff']);
+ if(lv>lv0){setTimeout(()=>{snd('unlock');toast(t('affUp',{name:chinNow().name,a:AFFN[lv]}))},500);log(t('logAff',{name:chinNow().name,a:AFFN[lv]}))}
+ save();drawGen();room()};
+let started=false;
+$('startBtn').onclick=()=>{started=true;$('start').hidden=true;snd('unlock');if(S.tut===0)S.evStart=Date.now();lastAct=Date.now();save();renderAll()};
+function applyLang(){L=I18N[LANG];NAMES=['',...L.items];AFFN=L.aff;
+ SETS.forEach(x=>{x.name=L.sets[x.id].name;x.items=L.sets[x.id].items});CHINS.forEach((c,i)=>{c.name=L.chins[i].name;c.coat=L.chins[i].coat});
+ document.documentElement.lang={zh:'zh-CN',tw:'zh-TW',en:'en',ja:'ja'}[LANG];document.title=L.title;
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=L[e.dataset.t]);
+ document.querySelectorAll('[data-c]').forEach(e=>e.textContent=L.chins[+e.dataset.c].name);
+ if(S)$('startBtn').textContent=S.st.orders||S.st.merges?L.cont:L.start;langBtns('langs')}
+function langBtns(id,after){const el=$(id);if(!el)return;
+ el.innerHTML=Object.keys(I18N).map(k=>`<button data-l="${k}" class="${k===LANG?'on':''}">${I18N[k].langName}</button>`).join('');
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem('chinLang',LANG)}catch(e){}applyLang();renderAll();if(tutOn())tutShow();snd('tap');if(after)after()})}
+function renderAll(){document.body.dataset.s=curSet().id;drawMute();drawSell();tutShow();room();drawBoard();drawOrders();drawGen();drawEvent()}
+function start(d){S=(d&&d.board)?d:(load()||fresh());applyLang();renderAll();
+ setInterval(()=>{tickEnergy();drawGen();if(started&&!asking&&Date.now()-S.evStart>=EVLEN)endEvent();else drawEvent();
+  if(started&&!asking&&!tutOn()&&mood!=='ask'&&Date.now()-lastAct>IDLE){mood='ask';say(idleLine());snd('ask');S.st.idle=(S.st.idle||0)+1;room()}},1000)}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+<script>/*fallback: old WebViews without container query units*/
+(function(){if(window.CSS&&CSS.supports&&CSS.supports('width','1cqw'))return;
+function fit(){var w=document.querySelector('.bw'),b=document.getElementById('board');if(!w||!b)return;b.style.width='0px';var r=w.getBoundingClientRect();b.style.width=Math.max(180,Math.floor(Math.min(r.width,r.height)))+'px'}
+addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,200)});addEventListener('load',fit);document.addEventListener('click',function(){setTimeout(fit,50)});setTimeout(fit,0);setInterval(fit,1500)})();
+</script>
