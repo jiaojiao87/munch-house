@@ -25,10 +25,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 h1{font:400 26px/1 "ZCOOL KuaiLe",system-ui,sans-serif;margin:0;display:flex;justify-content:space-between;align-items:center}
 .coins{font:600 14px system-ui;background:var(--card);padding:5px 10px;border-radius:99px;white-space:nowrap}
-.room{position:relative;height:clamp(150px,31svh,330px);border-radius:18px;overflow:hidden;background:var(--wood2)}
+.room{position:relative;height:clamp(140px,26svh,300px);border-radius:18px;overflow:hidden;background:var(--wood2)}
 .room #room{position:absolute;top:0;left:0;right:0;bottom:0}.room #room svg{position:absolute;top:0;left:0;width:100%;height:100%}
 .app>*{flex-shrink:0}.app>.bw{flex:1 1 0;min-height:150px;overflow:hidden;container-type:size;display:grid;place-items:center}
-.bw .board{width:min(100cqw,100cqh,280px)}
+.bw .board{width:min(100cqw,100cqh,340px)}
 .ev{background:var(--card);border-radius:14px;padding:6px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}#advInfo{white-space:nowrap}
 .ev b{font:400 17px "ZCOOL KuaiLe",system-ui}
 .bar{grid-column:1/-1;height:8px;border-radius:9px;background:light-dark(#eadfca,#46524a);overflow:hidden}
@@ -43,8 +43,8 @@ button:active{transform:translateY(1px)}
 button.go{background:var(--acc);color:#fff;font-weight:700}
 button:disabled{opacity:.45;cursor:default}
 .ord button{min-height:34px;padding:6px 10px;font-size:13px}
-.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--wood);padding:7px;border-radius:16px;touch-action:none;user-select:none}
-.c{aspect-ratio:1;background:var(--cell);border-radius:9px;position:relative;display:grid;place-items:center}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--wood);padding:6px;border-radius:16px;touch-action:none;user-select:none}
+.c{aspect-ratio:1;background:var(--cell);border-radius:10px;position:relative;display:grid;place-items:center;transition:transform .08s}.c.press{transform:scale(.92)}.c.lift img{opacity:.3}.c.tgt{box-shadow:inset 0 0 0 3px var(--acc)}
 .c img{position:absolute;left:-9%;top:-11%;width:118%;height:118%;object-fit:contain;pointer-events:none;user-select:none}
 .c.sel{outline:3px solid var(--acc);outline-offset:-3px}
 .c.pop svg{animation:pop .25s}
@@ -83,7 +83,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 2px;bord
 @keyframes bob{50%{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){.bob{animation:none}}
 .c.hint{background:light-dark(#ffd9e2,#8a4a5a)}
-#ghost{position:fixed;left:0;top:0;width:56px;height:56px;pointer-events:none;z-index:8;opacity:.9}
+#ghost{position:fixed;left:0;top:0;width:56px;height:56px;pointer-events:none;z-index:8;opacity:.95;will-change:transform;filter:drop-shadow(0 6px 6px #0004)}
 #ghost img{width:100%;height:100%;object-fit:contain}
 .ui{width:18px;height:18px;vertical-align:-4px;object-fit:contain}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg,none) center/cover no-repeat}
@@ -121,7 +121,7 @@ body[data-s=autumn]{--bg:#f8e2c6;--bgimg:url(bg_autumn.jpg)}
 .langs button.on{background:#e2557a;color:#fff}
 .snote{font-size:11.5px;line-height:1.5;color:#8a8275;margin:12px 0 0}
 .ord div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-height:760px){.room{height:clamp(125px,26svh,230px)}#up .small{display:none}#up{min-height:34px!important;padding:4px 12px!important}.ev{padding:4px 10px}h1{font-size:22px}.ord img{width:34px;height:34px}.ord button{min-height:30px;padding:4px 8px}#sell{min-height:30px}.ctl button{min-height:40px}}
+@media(max-height:760px){.room{height:clamp(115px,21svh,200px)}#up .small{display:none}#up{min-height:34px!important;padding:4px 12px!important}.ev{padding:4px 10px}h1{font-size:22px}.ord img{width:34px;height:34px}.ord button{min-height:30px;padding:4px 8px}#sell{min-height:30px}.ctl button{min-height:40px}}
 #inc{background:light-dark(#fff4d6,#4a4230);border:2px solid #f2b84b;border-radius:14px;padding:5px 10px;display:flex;align-items:center;gap:8px;font-size:13px;animation:incIn .35s}
 #inc>div{flex:1;min-width:0;line-height:1.35}#inc img{width:38px;height:38px;object-fit:contain;flex:none}#inc button{min-height:32px;padding:4px 10px;font-size:13px;flex:none}
 @keyframes incIn{from{transform:translateY(-6px);opacity:0}}
@@ -220,6 +220,7 @@ const GOALS=[3,6,10];
 const GEN=[null,{cost:30,cap:20,p2:.12,p3:0},{cost:60,cap:24,p2:.25,p3:0},{cost:120,cap:28,p2:.35,p3:.05},{cost:200,cap:32,p2:.4,p3:.12},{cost:0,cap:36,p2:.4,p3:.2}];
 const gLv=()=>(S&&S.gen)||1,EM=()=>GEN[gLv()].cap;
 const $=id=>document.getElementById(id);
+const setH=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 let S;
 function fresh(){return{board:Array(COLS*ROWS).fill(0).map((_,i)=>[0,3,7,12].includes(i)?1:i==17?2:0),coins:0,gen:1,aff:[0,0,0,0],energy:20,eTime:Date.now(),
   v:2,opened:false,ev:0,evStart:Date.now(),pts:0,story:0,intro:-1,inc:null,wx:null,cab:[],show:null,orders:[2,mkOrder(2)],tut:0,
@@ -262,39 +263,47 @@ let mood='normal';
 function room(){
  const sh=S.show?S.cab.find(c=>c.id===S.show):null;
  const id=sh?sh.id:curSet().id, n=sh?sh.n:unlocked();
- const c=chinNow();$('tag').textContent=t('tag',{name:c.name,coat:c.coat,aff:AFFN[affLv()]})+(sh?t('tagShow',{set:setName(id)}):'');$('feed').innerHTML=`${t('feed')} <img class="ui" src="u_coin.png" alt="${t('coin')}">${FEED}`;
- $('room').innerHTML=`<svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice">
+ const c=chinNow();$('tag').textContent=t('tag',{name:c.name,coat:c.coat,aff:AFFN[affLv()]})+(sh?t('tagShow',{set:setName(id)}):'');setH($('feed'),`${t('feed')} <img class="ui" src="u_coin.png" alt="${t('coin')}">${FEED}`);
+ setH($('room'),`<svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice">
  ${chin(c,mood)}
  ${deco(id,n,mood)}
-</svg>`}
+</svg>`)}
 const setName=id=>L.sets[id].name;
 const curSet=()=>SETS[S.ev%4];
 const unlocked=()=>GOALS.filter(g=>S.pts>=g).length;
 
 /* board */
 let sel=-1,from=-1;
-function drawBoard(pop){
- $('board').innerHTML=S.board.map((l,i)=>`<div class="c${i===sel?' sel':''}${i===pop?' pop':''}" data-i="${i}">${l>0?icon(l)+`<span class="lv">${l}</span>`:l<0?`<img src="mess.png" alt="" draggable="false"><span class="lv">×${-l}</span>`:''}</div>`.replace('class="c',l<0?'class="c mess':'class="c')).join('')}
-function act(a,b){
+function cellHTML(l){return l>0?icon(l)+`<span class="lv">${l}</span>`:l<0?`<img src="mess.png" alt="" draggable="false"><span class="lv">×${-l}</span>`:''}
+function drawBoard(pop){const bd=$('board'),n=S.board.length;
+ if(bd.children.length!==n)bd.innerHTML=S.board.map((_,i)=>`<div class="c" data-i="${i}"></div>`).join('');
+ S.board.forEach((l,i)=>{const c=bd.children[i];if(c._l!==l){c._l=l;c.innerHTML=cellHTML(l)}
+  c.className='c'+(l<0?' mess':'')+(i===sel?' sel':'');if(i===pop){void c.offsetWidth;c.classList.add('pop')}})}
+function act(a,b,dragged){
  if(a===b){sel=sel===a?-1:a;return drawBoard()}
  const A=S.board[a],B=S.board[b];
  if(!A||A<0)return;if(B<0){sel=-1;return drawBoard()}
  if(B===A&&A<7){S.board[a]=0;S.board[b]=A+1;S.st.merges++;sel=-1;snd('merge');if(S.tut===1){S.tut=2;tutShow()}save();drawBoard(b);drawOrders();return}
- if(!B){S.board[b]=A;S.board[a]=0;sel=-1;save();return drawBoard()}
+ if(!B){S.board[b]=A;S.board[a]=0;sel=-1;save();return drawBoard(b)}
+ if(dragged){S.board[a]=B;S.board[b]=A;sel=-1;snd('tap');save();return drawBoard(b)}
  sel=b;drawBoard()}
-const cellAt=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);const c=t&&t.closest('.c');return c?+c.dataset.i:-1};
+const cellAt=e=>{const r=$('board').getBoundingClientRect(),m=10;if(e.clientX<r.left-m||e.clientX>r.right+m||e.clientY<r.top-m||e.clientY>r.bottom+m)return -1;
+ const cx=Math.min(COLS-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*COLS))),cy=Math.min(ROWS-1,Math.max(0,Math.floor((e.clientY-r.top)/r.height*ROWS)));return cy*COLS+cx};
+const cellEl=i=>$('board').children[i];let tgt=-1;const setTgt=i=>{if(tgt===i)return;if(tgt>=0&&cellEl(tgt))cellEl(tgt).classList.remove('tgt');tgt=i;if(i>=0&&cellEl(i))cellEl(i).classList.add('tgt')};
+function endDrag(){const d=drag;drag=null;$('ghost').hidden=true;$('sell').classList.remove('over');setTgt(-1);document.querySelectorAll('.c.press,.c.lift').forEach(c=>c.classList.remove('press','lift'));return d}
 let drag=null;
 const overSell=e=>{const r=$('sell').getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
 function hint(l,ex){document.querySelectorAll('.c').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('hint',!!l&&l<7&&i!==ex&&S.board[i]===l)})}
-$('board').addEventListener('pointerdown',e=>{from=cellAt(e);if(from>=0&&S.board[from]<0){cleanMess(from);from=-1;drag=null;return}drag=from>=0&&S.board[from]>0?{i:from,x:e.clientX,y:e.clientY,on:false}:null});
+$('board').addEventListener('pointerdown',e=>{from=cellAt(e);if(from>=0&&S.board[from]<0){cleanMess(from);from=-1;drag=null;return}drag=from>=0&&S.board[from]>0?{i:from,x:e.clientX,y:e.clientY,on:false}:null;if(drag)cellEl(from).classList.add('press')});
 document.addEventListener('pointermove',e=>{if(!drag)return;
- if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.on=true;$('ghost').innerHTML=icon(S.board[drag.i]);$('ghost').hidden=false;hint(S.board[drag.i],drag.i);drawSell(S.board[drag.i])}
- if(drag.on){$('ghost').style.transform=`translate(${e.clientX-28}px,${e.clientY-28}px)`;$('sell').classList.toggle('over',overSell(e))}});
-document.addEventListener('pointerup',e=>{const d=drag;drag=null;$('ghost').hidden=true;$('sell').classList.remove('over');
+ if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5){drag.on=true;const ce=cellEl(drag.i),w=Math.round(ce.getBoundingClientRect().width*1.15);drag.h=w/2;const g=$('ghost');g.style.width=g.style.height=w+'px';g.innerHTML=icon(S.board[drag.i]);g.hidden=false;ce.classList.remove('press');ce.classList.add('lift');hint(S.board[drag.i],drag.i);drawSell(S.board[drag.i])}
+ if(drag.on){$('ghost').style.transform=`translate3d(${e.clientX-drag.h}px,${e.clientY-drag.h}px,0)`;const os=overSell(e);$('sell').classList.toggle('over',os);const c=os?-1:cellAt(e);setTgt(c!==drag.i?c:-1)}});
+document.addEventListener('pointercancel',()=>{if(!drag&&from<0)return;endDrag();from=-1;hint(0);drawBoard();drawSell()});
+document.addEventListener('pointerup',e=>{const d=endDrag();
  if(from<0)return;const f=from;from=-1;
  if(d&&d.on){hint(0);if(overSell(e)){sell(f);return}}
  const to=cellAt(e);if(to<0){drawSell();return}
- if(f===to){if(sel>=0&&sel!==to)act(sel,to);else act(to,to)}else act(f,to);drawSell()});
+ if(f===to){if(sel>=0&&sel!==to)act(sel,to);else act(to,to)}else act(f,to,!!(d&&d.on));drawSell()});
 function drawSell(dl){const l=dl||(sel>=0?S.board[sel]:0);const b=$('sell');
  b.classList.toggle('armed',!dl&&!!l);b.innerHTML='🗑️'+(l>0?`<span class="sp">+${SELL[l]}</span>`:'');b.title=l>0?t(dl?'sellDrag':'sellTap',{it:NAMES[l],n:SELL[l]}):t('sellIdle')}
 function sell(i){const l=S.board[i];if(!(l>0))return;S.board[i]=0;S.coins+=SELL[l];S.st.sold=(S.st.sold||0)+1;sel=-1;snd('spawn');toast(t('sold',{it:NAMES[l],n:SELL[l]}));log(t('logSold',{it:NAMES[l]}));save();drawBoard();drawSell();drawGen();drawOrders()}
@@ -303,10 +312,10 @@ $('sell').onclick=()=>{if(sel>=0&&S.board[sel])sell(sel)};
 /* energy + generator */
 const wxOn=k=>S.wx&&S.wx.k===k&&S.wx.until>Date.now();
 function tickEnergy(){const now=Date.now(),RG=wxOn('winter')?EREGEN*2.5:EREGEN;while(S.energy<EM()&&now-S.eTime>=RG){S.energy++;S.eTime+=RG}if(S.energy>=EM())S.eTime=now}
-function drawGen(){$('gen').innerHTML=`${t('gen')} <img class="ui" src="u_bolt.png" alt="${t('energy')}">${S.energy}/${EM()}`;$('gen').disabled=S.energy<1&&!wxOn('summer');$('coins').innerHTML=`<img class="ui" src="u_coin.png" alt="${t('coin')}"> ${S.coins}`;
+function drawGen(){setH($('gen'),`${t('gen')} <img class="ui" src="u_bolt.png" alt="${t('energy')}">${S.energy}/${EM()}`);$('gen').disabled=S.energy<1&&!wxOn('summer');setH($('coins'),`<img class="ui" src="u_coin.png" alt="${t('coin')}"> ${S.coins}`);
  const lv=gLv(),g=GEN[lv],nx=GEN[lv+1],u=$('up');
- const P=x=>Math.round(x*100);if(!nx){u.textContent=t('upMax',{lv,cap:g.cap,p2:P(g.p2),p3:P(g.p3)});u.disabled=true;return}
- u.innerHTML=`<b>${t('up',{lv,nx:lv+1})}</b> · ${t('upCost',{n:g.cost})}<br><span class="small">${t('upDet',{cap:g.cap,ncap:nx.cap,p2:P(g.p2),np2:P(nx.p2)})}${nx.p3?t('upDet3',{p3:P(g.p3),np3:P(nx.p3)}):''}</span>`;
+ const P=x=>Math.round(x*100);if(!nx){setH(u,t('upMax',{lv,cap:g.cap,p2:P(g.p2),p3:P(g.p3)}));u.disabled=true;return}
+ setH(u,`<b>${t('up',{lv,nx:lv+1})}</b> · ${t('upCost',{n:g.cost})}<br><span class="small">${t('upDet',{cap:g.cap,ncap:nx.cap,p2:P(g.p2),np2:P(nx.p2)})}${nx.p3?t('upDet3',{p3:P(g.p3),np3:P(nx.p3)}):''}</span>`);
  u.disabled=S.coins<g.cost}
 $('gen').onclick=()=>{const empty=S.board.map((l,i)=>l?-1:i).filter(i=>i>=0);
  if(!empty.length)return toast(t('full'));const free=wxOn('summer');if(S.energy<1&&!free)return;
@@ -377,8 +386,8 @@ const CLUE=[40,150,320,600],NEXTC=[100,240,450],LOOP=300;
 function advState(){if(S.story<4)return S.story<=S.ev?{k:'clue',cost:CLUE[Math.min(S.ev,3)]}:{k:'next',cost:NEXTC[S.ev]};return{k:'season',cost:LOOP}}
 function drawAdv(){if(!S||!L.chN)return;const a=advState(),b=$('adv'),ok=S.coins>=a.cost&&!tutOn()&&started;
  const what=a.k==='clue'?t('advClue'):a.k==='next'?t('advNext',{c:L.chN[S.ev+1]}):t('advSeason');
- $('advInfo').innerHTML=`${t(a.k==='season'?'advNextS':'advNextP')} <img class="ui" src="u_coin.png" alt="${t('coin')}">${a.cost}`;
- b.innerHTML=`<img class="bean" src="bean.png" alt="">${what.replace(/^\S+\s/,'')} · <img class="ui" src="u_coin.png" alt="${t('coin')}">${a.cost}`;b.hidden=!ok;
+ setH($('advInfo'),`${t(a.k==='season'?'advNextS':'advNextP')} <img class="ui" src="u_coin.png" alt="${t('coin')}">${a.cost}`);
+ setH(b,`<img class="bean" src="bean.png" alt="">${what.replace(/^\S+\s/,'')} · <img class="ui" src="u_coin.png" alt="${t('coin')}">${a.cost}`);if(b.hidden!==!ok)b.hidden=!ok;
  const id=a.k+S.ev+'_'+S.story;if(ok&&S.advHint!==id&&a.k!=='season'){S.advHint=id;say(t('advReady'),3500)}}
 $('adv').onclick=()=>{if(asking||cutOn||tutOn())return;const a=advState();if(S.coins<a.cost){toast(t('advNo',{n:a.cost-S.coins}));snd('tap');return}
  S.coins-=a.cost;S.st.storyCoins=(S.st.storyCoins||0)+a.cost;log(t('logPay',{n:a.cost}));snd('unlock');
@@ -420,7 +429,7 @@ function incTick(){if(!S)return;const now=Date.now();
  if(started&&!asking&&!cutOn&&!tutOn()&&!$('modal').innerHTML&&!S.inc&&(S.st.play||0)>=S.nextInc){S.nextInc=(S.st.play||0)+50+Math.random()*30;spawnInc()}
  drawInc()}
 let flash=null;function flashInc(img,text){flash={img,text,until:Date.now()+2200};drawInc();setTimeout(drawInc,2300)}
-function drawInc(){const el=$('inc');if(!S)return;const now=Date.now(),w=S.wx&&S.wx.until>now?S.wx:null,x=S.inc;
+function drawInc(){const el=$('inc'),_raw=el;if(!S)return;const now=Date.now(),w=S.wx&&S.wx.until>now?S.wx:null,x=S.inc;
  if(x){const sec=Math.ceil((x.until-now)/1000),has=S.board.includes(x.l);
   if(x.k==='rush')el.innerHTML=`<img class="bi" src="clock.png" alt="">${icon(x.l)}<div><b>${t('rushT')}</b> <span class="small">${t('wxLeft',{s:sec})}</span><br><span class="small">${t('rushP',{name:chinNow().name,it:NAMES[x.l],s:30})}</span></div><button class="${has?'go':''}" id="incGo" ${has?'':'disabled'}>${t('deliver')}</button>`;
   else el.innerHTML=`<img class="bi sq" src="sq1.png" alt="">${icon(x.l)}<div><b>${t('visT')}</b><br><span class="small">${t('visP',{give:x.pts?t('visPts',{n:x.n}):t('visCoin',{n:x.n}),it:NAMES[x.l],s:sec})}</span></div><button id="incNo">${t('visNo')}</button><button class="${has?'go':''}" id="incGo" ${has?'':'disabled'}>${t('visYes')}</button>`;
@@ -519,9 +528,9 @@ function fire(x,y,big,pal){if(reduce)return;const cols=pal||['#ff5c7a','#ffd34e'
  for(let b=0;b<(big?3:2);b++){const ox=x+(b?(Math.random()-.5)*120:0),oy=y-(b?40+Math.random()*60:0),col=cols[(Math.random()*5)|0];
   for(let i=0;i<26;i++){const a=i/26*Math.PI*2,v=1.6+Math.random()*2.4;parts.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col:Math.random()<.3?'#fff':col,d:b*6})}}
  if(!raf)raf=requestAnimationFrame(step)}
-function step(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio;cx.scale(devicePixelRatio,devicePixelRatio);
+function step(){const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(innerWidth*dpr),H=Math.round(innerHeight*dpr);if(fx.width!==W||fx.height!==H){fx.width=W;fx.height=H}cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,innerWidth,innerHeight);
  parts=parts.filter(p=>p.life>0);parts.forEach(p=>{if(p.d>0){p.d--;return}p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.98;p.life-=.022;cx.globalAlpha=Math.max(0,p.life);cx.fillStyle=p.col;cx.beginPath();cx.arc(p.x,p.y,2.6,0,7);cx.fill()});
- raf=parts.length?requestAnimationFrame(step):0;if(!raf)cx.clearRect(0,0,fx.width,fx.height)}
+ raf=parts.length?requestAnimationFrame(step):0;if(!raf)cx.clearRect(0,0,innerWidth,innerHeight)}
 let lastAct=Date.now();
 document.addEventListener('pointerdown',e=>{lastAct=Date.now();if(mood==='ask'&&!e.target.closest('#bub')){$('bub').hidden=true;mood='normal';room()}});
 const voice=()=>L.voices[S.ev%4];
@@ -572,6 +581,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 </script>
 <script>/*fallback: old WebViews without container query units*/
 (function(){
-function fit(){var w=document.querySelector('.bw'),b=document.getElementById('board');if(!w||!b)return;b.style.width='0px';var r=w.getBoundingClientRect();b.style.width=Math.max(180,Math.floor(Math.min(r.width,r.height,280)))+'px'}
-addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,200)});addEventListener('load',fit);document.addEventListener('click',function(){setTimeout(fit,50)});setTimeout(fit,0);setInterval(fit,1500)})();
+var cq=!!(window.CSS&&CSS.supports&&CSS.supports('width','1cqw'));
+function fit(){var w=document.querySelector('.bw'),b=document.getElementById('board');if(!w||!b)return;if(!cq)b.style.width='0px';var r=w.getBoundingClientRect(),v=Math.max(180,Math.floor(Math.min(r.width,r.height,340)))+'px';if(b.style.width!==v)b.style.width=v}
+addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,200)});addEventListener('load',fit);setTimeout(fit,0);setInterval(fit,1500)})();
 </script>
