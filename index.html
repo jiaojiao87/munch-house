@@ -122,7 +122,7 @@ body[data-s=autumn]{--bg:#f8e2c6;--bgimg:url(bg_autumn.jpg)}
 .snote{font-size:11.5px;line-height:1.5;color:#8a8275;margin:12px 0 0}
 .ord div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-height:760px){.room{height:clamp(140px,30svh,230px)}#up .small{display:none}#up{min-height:34px!important;padding:4px 12px!important}.ev{padding:4px 10px}h1{font-size:22px}.ord img{width:34px;height:34px}.ord button{min-height:30px;padding:4px 8px}#sell{min-height:30px}.ctl button{min-height:40px}}
-#inc{background:light-dark(#fff4d6,#4a4230);border:2px solid #f2b84b;border-radius:14px;padding:5px 10px;display:flex;align-items:center;gap:8px;font-size:13px;animation:incIn .35s}
+.evw{position:relative}#inc{position:absolute;left:0;right:0;top:0;min-height:100%;z-index:4;box-shadow:0 4px 12px #0002;background:light-dark(#fff4d6,#4a4230);border:2px solid #f2b84b;border-radius:14px;padding:5px 10px;display:flex;align-items:center;gap:8px;font-size:13px;animation:incIn .35s}
 #inc>div{flex:1;min-width:0;line-height:1.35}#inc img{width:38px;height:38px;object-fit:contain;flex:none}#inc button{min-height:32px;padding:4px 10px;font-size:13px;flex:none}
 @keyframes incIn{from{transform:translateY(-6px);opacity:0}}
 .c.mess{background:light-dark(#d8c7a6,#5a5040)}.c.mess img{top:0;bottom:0;width:min(96%,66px);height:min(80%,52px)}.c.mess .lv{background:#ff5c7a;color:#fff;box-shadow:none}
@@ -157,12 +157,12 @@ body[data-s=autumn]{--bg:#f8e2c6;--bgimg:url(bg_autumn.jpg)}
 
 <div class="app">
   <div class="room"><div id="room"></div><div class="tag" id="tag"></div><div class="hud"><button class="coins" id="mute"></button><span class="coins" id="coins"></span></div><button class="feed" id="feed"></button><button class="advf" id="adv" hidden></button><div class="bub" id="bub" hidden></div></div>
-  <div class="ev">
+  <div class="evw"><div class="ev">
     <div><b id="evName"></b> <span class="small" id="evInfo"></span></div>
     <span class="small" id="advInfo"></span>
     <div class="bar"><i id="evBar"></i></div>
   </div>
-  <div id="inc" hidden></div>
+  <div id="inc" hidden></div></div>
   <div class="orders" id="orders"></div>
   <div class="bw"><div class="board" id="board"></div></div>
   <div class="uprow"><button id="up" style="text-align:left;line-height:1.3;font-size:13px;padding:6px 12px;min-height:40px"></button><button id="sell" aria-label="sell">🗑️</button></div>
