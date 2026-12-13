@@ -383,8 +383,8 @@ function endEvent2(){const set=curSet(),n=unlocked(),nextSet={name:setName(SETS[
   $('yes3').onclick=()=>{S.st.saved=(S.st.saved||0)+1;log(t('logSaved'));keepFn()};
   $('no3').onclick=()=>{log(t('logNoKeep',{set:set.name}));close();startNext()};}
  }
-function keep(id,n){S.cab=S.cab.filter(c=>c.id!==id);S.cab.push({id,n});S.st.kept++;log(t('logKeep',{set:setName(id)}));close();startNext()}
-function startNext(){asking=false;S.frag=0;S.fragM=0;S.nextRS=(S.st.play||0)+25;S.wx=null;document.querySelectorAll('.petal').forEach(x=>x.remove());S.ev++;S.pts=0;S.evStart=Date.now();S.show=null;S.st.evStarted++;S.orders=twoOrders();S.st.offered=(S.st.offered||S.st.orders+2)+2;planInc();S.inc=null;save();renderAll();toast(t('newSeason',{set:curSet().name,name:chinNow().name}));setTimeout(playIntro,700)}
+function keep(id,n){const o=S.cab.find(c=>c.id===id);S.cab=S.cab.filter(c=>c.id!==id);S.cab.push({id,n:Math.max(n,o?o.n:0)});S.st.kept++;log(t('logKeep',{set:setName(id)}));close();startNext()}
+function startNext(){asking=false;if(S.p2&&S.p2.i===3&&!S.p2.fin&&!S.p2.snap)S.p2.snap=(S.aff||[0,0,0,0]).slice();S.frag=0;S.fragM=0;S.nextRS=(S.st.play||0)+25;S.wx=null;document.querySelectorAll('.petal').forEach(x=>x.remove());S.ev++;S.pts=0;S.evStart=Date.now();S.show=null;S.st.evStarted++;S.orders=twoOrders();S.st.offered=(S.st.offered||S.st.orders+2)+2;planInc();S.inc=null;save();renderAll();toast(t('newSeason',{set:curSet().name,name:chinNow().name}));setTimeout(playIntro,700)}
 
 /* ===== story: finding Bean (one chapter per event, 4 chapters) ===== */
 function later(fn){if($('modal').innerHTML||!started||cutOn){setTimeout(()=>later(fn),900);return}fn()}
@@ -501,7 +501,7 @@ function randStory(piece){const i=pickRS(),d=RSDEF[i],x=L.rs[i],c=chinNow(),f=v=
 const P2E=['pAlb.jpg','pSq.jpg','st9.jpg','pJ.jpg','pE0.jpg','pE1.jpg','pE2.jpg','pE3.jpg'];
 const p2=()=>S.p2=S.p2||{i:0,jeal:0,fin:false,last:-1,ends:[]},PT=k=>L.p2[k];
 const nmv=x=>({a:CHINS[0].name,b:CHINS[1].name,c:CHINS[2].name,d:CHINS[3].name,x});
-const affI=i=>(S.aff||[0,0,0,0])[i]||0,addA=(i,n)=>{S.aff=S.aff||[0,0,0,0];S.aff[i]=Math.max(0,S.aff[i]+n)};
+const affI=i=>((S.p2&&S.p2.snap&&S.p2.i>=3)?S.p2.snap:(S.aff||[0,0,0,0]))[i]||0,addA=(i,n)=>{S.aff=S.aff||[0,0,0,0];S.aff[i]=Math.max(0,S.aff[i]+n)};
 const lowI=()=>[0,1,2,3].reduce((m,i)=>affI(i)<affI(m)?i:m,0),hiI=()=>[0,1,2,3].reduce((m,i)=>affI(i)>affI(m)?i:m,0),allHi=()=>[0,1,2,3].every(i=>affI(i)>=AFF[2]);
 function p2Choice(q,opts){asking=true;modal(`<p class="small rsk">📖 ${PT('tab')}</p><h2>${q}</h2><div class="p2o">${opts.map((o,i)=>`<button data-o="${i}" class="${o.hid?'hid':''}">${o.t}</button>`).join('')}</div>`);
  document.querySelectorAll('.p2o button').forEach(b=>b.onclick=()=>{close();asking=false;snd('tap');opts[+b.dataset.o].f()})}
@@ -520,7 +520,7 @@ function p2Ask(k){const s=p2(),F=x=>fm(x,nmv());
  if(k===2){const x=lowI(),G=y=>fm(y,nmv(CHINS[x].name));
   const o=[{t:G(PT('c7o')[0]),f:()=>{addA(x,5);s.jeal++;p2Next('p7b.jpg',[G(PT('c7r')[0])])}},{t:G(PT('c7o')[1]),f:()=>{addA(x,20);s.jeal=Math.max(0,s.jeal-1);p2Next('p7b.jpg',[G(PT('c7r')[1])])}}];
   if(S.cab.some(c=>c.id===SETS[x].id))o.push({t:G(PT('c7o')[2]),hid:1,f:()=>{addA(x,25);s.jeal=0;p2Next('p7b.jpg',[G(PT('c7r')[2])])}});return p2Choice(G(PT('c7q')),o)}
- const hi=hiI(),lo=lowI(),o=[0,1,2,3].map(i=>({t:CHINS[i].name,f:()=>{const r=i===hi?0:i===lo?2:1;addA(i,[10,5,0][r]);if(r===0)s.jeal++;if(r===2)s.jeal=0;p2Next(r===0?'p8b.jpg':'p8a.jpg',[fm(PT('c8r')[r],nmv(CHINS[i].name))],true)}}));
+ const hi=hiI(),lo=lowI(),o=[0,1,2,3].map(i=>({t:CHINS[i].name,f:()=>{const r=i===hi?0:i===lo?2:1;addA(i,[10,5,0][r]);if(s.snap)s.snap[i]+=[10,5,0][r];if(r===0)s.jeal++;if(r===2)s.jeal=0;p2Next(r===0?'p8b.jpg':'p8a.jpg',[fm(PT('c8r')[r],nmv(CHINS[i].name))],true)}}));
  if(allHi())o.push({t:PT('c8all'),hid:1,f:()=>{s.jeal=0;p2Next('p8b.jpg',[PT('c8r')[3]],true)}});p2Choice(PT('c8q'),o)}
 function p2Ending(){const s=p2();if(S.cab.length>=3&&(S.rsAll||[]).length>=RSDEF.length)return 0;if((S.st.visOk||0)>=8)return 1;if(allHi()&&s.jeal<=1)return 2;if(s.jeal>=4)return 3;return 4+hiI()}
 function p2End(){const s=p2(),e=p2Ending(),v=nmv(),nm=fm(PT('eN')[e],v);s.fin=true;s.ending=e;s.ends=[...new Set([...(s.ends||[]),e])];S.st.p2End=e;log(fm(PT('eGot'),{n:nm}));save();
