@@ -300,7 +300,7 @@ const curSet=()=>SETS[S.ev%4];
 const unlocked=()=>GOALS.filter(g=>S.pts>=g).length;
 
 /* board */
-let sel=-1,from=-1;const SPFX=(()=>{let v=new URLSearchParams(location.search).get('fx');try{if(v)localStorage.setItem('chinFx',v);else v=localStorage.getItem('chinFx')}catch(e){}return /^[A-D]$/.test(v||'')?v:'A'})();
+let sel=-1,from=-1;
 function cellHTML(l){return l>0?icon(l)+`<span class="lv">${l}</span>`:l<0?`<img src="mess.png" alt="" draggable="false"><span class="lv">×${-l}</span>`:''}
 function drawBoard(pop,cls){const bd=$('board'),n=S.board.length;
  if(bd.children.length!==n)bd.innerHTML=S.board.map((_,i)=>`<div class="c" data-i="${i}"></div>`).join('');
@@ -347,7 +347,7 @@ function drawGen(){setH($('gen'),`${t('gen')} <img class="ui" src="u_bolt.png" a
 $('gen').onclick=()=>{const empty=S.board.map((l,i)=>l?-1:i).filter(i=>i>=0);
  if(!empty.length){snd('no');return toast(t('full'))}const free=wxOn('summer');if(S.energy<1&&!free){snd('no');return}
  if(!free){if(S.energy===EM())S.eTime=Date.now();S.energy--}S.st.gens=(S.st.gens||0)+1;const i=empty[Math.floor(Math.random()*empty.length)];
- {const g=GEN[gLv()],r=Math.random();S.board[i]=r<g.p3?3:r<g.p3+g.p2?2:1}snd('spawn');if(S.tut===0){S.tut=1;tutShow()}save();drawBoard(i,'sp'+SPFX);drawGen();drawOrders()};
+ {const g=GEN[gLv()],r=Math.random();S.board[i]=r<g.p3?3:r<g.p3+g.p2?2:1}snd('spawn');if(S.tut===0){S.tut=1;tutShow()}save();drawBoard(i,'sp'+'ABD'[Math.min(2,S.board[i]-1)]);drawGen();drawOrders()};
 
 /* orders */
 function drawOrders(){
@@ -488,7 +488,7 @@ function applyRw(r){const[k,n]=r,c=chinNow();S.aff=S.aff||[0,0,0,0];
  if(k==='a'){const l0=affLv();S.aff[S.ev%4]+=n;if(affLv()>l0)setTimeout(()=>diaryNew(affLv()),900);snd('feed');return t('rA',{n,name:c.name})}
  if(k==='p'){const b=unlocked();if(S.pts<=0)S.st.evJoined++;S.pts+=n;const a=unlocked();if(a===3&&b<3)setTimeout(celebrate,900);if(a>b){toast(t('unlock',{it:curSet().items[a-1]}));log(t('logUnlock',{it:curSet().items[a-1]}))}snd('unlock');return t('rP',{n})}
  if(k==='e'){S.energy=Math.min(EM(),S.energy+n);snd('spawn');return t('rE',{n})}
- const e=S.board.map((l,i)=>l?-1:i).filter(i=>i>=0);if(e.length)S.board[pick(e)]=n;else S.coins+=SELL[n]*2;snd('merge',n);return t('rI',{it:NAMES[n]})}
+ const e=S.board.map((l,i)=>l?-1:i).filter(i=>i>=0);if(e.length){const j=pick(e);S.board[j]=n;setTimeout(()=>drawBoard(j,'spC'),50)}else S.coins+=SELL[n]*2;snd('merge',n);return t('rI',{it:NAMES[n]})}
 function randStory(piece){const i=pickRS(),d=RSDEF[i],x=L.rs[i],c=chinNow(),f=v=>fm(v,{name:c.name});asking=true;S.st.rs=(S.st.rs||0)+1;log(t('logRS',{t:x.t}));snd('cut');
  const pic=`<div class="sad"><svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice">${chin(c,'ask')}</svg></div>`;
  modal(`${pic}<p class="small rsk">📖 ${t('rsT')}</p><h2>${f(x.t)}</h2>${x.s.map(y=>`<p>${f(y)}</p>`).join('')}<div class="row2"><button id="rsA">${f(x.a)}</button><button id="rsB">${f(x.b)}</button></div>`);
