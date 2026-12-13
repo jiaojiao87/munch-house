@@ -163,6 +163,17 @@ body[data-s=autumn]{--bg:#f8e2c6;--bgimg:url(bg_autumn.jpg)}
 .hand{position:fixed;z-index:9;pointer-events:none;font-size:34px;animation:handmv 1.8s ease-in-out infinite}
 @keyframes handmv{0%{transform:translate(0,0);opacity:0}15%{opacity:1}70%{transform:translate(var(--dx),var(--dy));opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
 .bub .skip{display:block;margin-top:4px;font-size:12px;color:var(--acc);text-decoration:underline;cursor:pointer}
+.c.spA img{transform-origin:50% 85%;animation:spGrow .32s cubic-bezier(.3,1.5,.5,1)}
+@keyframes spGrow{0%{transform:scale(.25,0)}60%{transform:scale(1.06,1.14)}80%{transform:scale(1,.95)}100%{transform:none}}
+.c.spB img{animation:spPop .26s cubic-bezier(.3,1.7,.5,1)}
+@keyframes spPop{0%{transform:scale(.3) rotate(-12deg);opacity:.3}100%{transform:none;opacity:1}}
+.c.spC img{animation:spDrop .34s cubic-bezier(.35,1.4,.5,1)}
+@keyframes spDrop{0%{transform:translateY(-55%);opacity:0}55%{transform:translateY(4%) scale(1.06,.9);opacity:1}100%{transform:none}}
+.c.spD::before{content:'';position:absolute;inset:18%;border-radius:50%;border:3px solid #f2b84b;animation:spRing .4s ease-out forwards;pointer-events:none}
+.c.spD img{animation:spFade .3s ease-out}
+@keyframes spRing{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.5);opacity:0}}
+@keyframes spFade{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.c[class*=sp] img,.c.spD::before{animation:none}}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#fffaf0;color:#3a2a1a;border:2px solid #f2b84b;box-shadow:0 4px 14px #0003;padding:7px 16px;border-radius:99px;font-size:14px;font-weight:700;z-index:9;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;animation:tin .18s ease-out;pointer-events:none}@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}}
 </style>
 
@@ -289,12 +300,12 @@ const curSet=()=>SETS[S.ev%4];
 const unlocked=()=>GOALS.filter(g=>S.pts>=g).length;
 
 /* board */
-let sel=-1,from=-1;
+let sel=-1,from=-1;const SPFX=(()=>{let v=new URLSearchParams(location.search).get('fx');try{if(v)localStorage.setItem('chinFx',v);else v=localStorage.getItem('chinFx')}catch(e){}return /^[A-D]$/.test(v||'')?v:'A'})();
 function cellHTML(l){return l>0?icon(l)+`<span class="lv">${l}</span>`:l<0?`<img src="mess.png" alt="" draggable="false"><span class="lv">×${-l}</span>`:''}
-function drawBoard(pop){const bd=$('board'),n=S.board.length;
+function drawBoard(pop,cls){const bd=$('board'),n=S.board.length;
  if(bd.children.length!==n)bd.innerHTML=S.board.map((_,i)=>`<div class="c" data-i="${i}"></div>`).join('');
  S.board.forEach((l,i)=>{const c=bd.children[i];if(c._l!==l){c._l=l;c.innerHTML=cellHTML(l)}
-  c.className='c'+(l<0?' mess':'')+(i===sel?' sel':'');if(i===pop){void c.offsetWidth;c.classList.add('pop')}})}
+  c.className='c'+(l<0?' mess':'')+(i===sel?' sel':'');if(i===pop){void c.offsetWidth;c.classList.add(cls||'pop')}})}
 function act(a,b,dragged){
  if(a===b){sel=sel===a?-1:a;return drawBoard()}
  const A=S.board[a],B=S.board[b];
@@ -336,11 +347,7 @@ function drawGen(){setH($('gen'),`${t('gen')} <img class="ui" src="u_bolt.png" a
 $('gen').onclick=()=>{const empty=S.board.map((l,i)=>l?-1:i).filter(i=>i>=0);
  if(!empty.length){snd('no');return toast(t('full'))}const free=wxOn('summer');if(S.energy<1&&!free){snd('no');return}
  if(!free){if(S.energy===EM())S.eTime=Date.now();S.energy--}S.st.gens=(S.st.gens||0)+1;const i=empty[Math.floor(Math.random()*empty.length)];
- {const g=GEN[gLv()],r=Math.random();S.board[i]=r<g.p3?3:r<g.p3+g.p2?2:1}snd('spawn');if(S.tut===0){S.tut=1;tutShow()}save();drawBoard(i);drawGen();drawOrders();flyTo(i)};
-function flyTo(i){if(reduce)return;const c=$('board').children[i],g=$('gen').getBoundingClientRect();if(!c)return;const r=c.getBoundingClientRect(),f=document.createElement('div');f.className='flyh';f.innerHTML=icon(S.board[i]);
- f.style.left=(g.left+g.width/2-23)+'px';f.style.top=(g.top-10)+'px';document.body.append(f);c.style.visibility='hidden';
- requestAnimationFrame(()=>{f.style.transform=`translate(${r.left+r.width/2-g.left-g.width/2}px,${r.top+r.height/2-g.top-13}px) scale(.9)`});
- setTimeout(()=>{f.remove();c.style.visibility='';c.classList.add('land');setTimeout(()=>c.classList.remove('land'),500)},460)}
+ {const g=GEN[gLv()],r=Math.random();S.board[i]=r<g.p3?3:r<g.p3+g.p2?2:1}snd('spawn');if(S.tut===0){S.tut=1;tutShow()}save();drawBoard(i,'sp'+SPFX);drawGen();drawOrders()};
 
 /* orders */
 function drawOrders(){
