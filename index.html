@@ -489,7 +489,7 @@ const RSDEF=[{"z":-1,"a":["a",5],"b":["i",2]},{"z":-1,"a":["e",8],"b":["a",5]},{
 function pickRS(){const sid=S.ev%4,pool=RSDEF.map((d,i)=>i).filter(i=>RSDEF[i].z<0||RSDEF[i].z===sid);S.rsSeen=S.rsSeen||[];let c=pool.filter(i=>!S.rsSeen.includes(i));if(!c.length){S.rsSeen=S.rsSeen.filter(i=>!pool.includes(i));c=pool}const i=pick(c);S.rsSeen.push(i);S.rsAll=[...new Set([...(S.rsAll||[]),i])];return i}
 function applyRw(r,ci){const[k,n]=r,who=ci??S.ev%4,c=CHINS[who];S.aff=S.aff||[0,0,0,0];
  if(k==='c'){S.coins+=n;snd('coin');return t('rC',{n})}
- if(k==='a'){const lv=()=>AFF.filter(x=>(S.aff[who]||0)>=x).length-1,l0=lv();S.aff[who]+=n;if(lv()>l0){const a=AFFN[lv()];setTimeout(()=>{toast(t('dNew',{name:c.name,a}));log(t('dNew',{name:c.name,a}))},900)}snd('feed');return t('rA',{n,name:c.name})}
+ if(k==='a'){const lv=()=>AFF.filter(x=>(S.aff[who]||0)>=x).length-1,l0=lv();S.aff[who]+=n;addE(who,n);if(lv()>l0){const a=AFFN[lv()];setTimeout(()=>{toast(t('dNew',{name:c.name,a}));log(t('dNew',{name:c.name,a}))},900)}snd('feed');return t('rA',{n,name:c.name})}
  if(k==='p'){const b=unlocked();if(S.pts<=0)S.st.evJoined++;S.pts+=n;const a=unlocked();if(a===3&&b<3)setTimeout(celebrate,900);if(a>b){toast(t('unlock',{it:curSet().items[a-1]}));log(t('logUnlock',{it:curSet().items[a-1]}))}snd('unlock');return t('rP',{n})}
  if(k==='e'){S.energy=Math.min(EM(),S.energy+n);snd('spawn');return t('rE',{n})}
  const e=S.board.map((l,i)=>l?-1:i).filter(i=>i>=0);if(e.length){const j=pick(e);S.board[j]=n;setTimeout(()=>drawBoard(j,'spC'),50)}else S.coins+=SELL[n]*2;snd('merge',n);return t('rI',{it:NAMES[n]})}
@@ -506,8 +506,8 @@ function randStory(piece){const i=pickRS(),d=RSDEF[i],x=L.rs[i],others=[0,1,2,3]
 const P2E=['pAlb.jpg','pSq.jpg','st9.jpg','pJ.jpg','pE0.jpg','pE1.jpg','pE2.jpg','pE3.jpg'];
 const p2=()=>S.p2=S.p2||{i:0,jeal:0,fin:false,last:-1,ends:[]},PT=k=>L.p2[k];
 const nmv=x=>({a:CHINS[0].name,b:CHINS[1].name,c:CHINS[2].name,d:CHINS[3].name,x});
-const affI=i=>((S.p2&&S.p2.snap&&S.p2.i>=3)?S.p2.snap:(S.aff||[0,0,0,0]))[i]||0,addA=(i,n)=>{S.aff=S.aff||[0,0,0,0];S.aff[i]=Math.max(0,S.aff[i]+n)};
-const lowI=()=>[0,1,2,3].reduce((m,i)=>affI(i)<affI(m)?i:m,0),hiI=()=>[0,1,2,3].reduce((m,i)=>affI(i)>affI(m)?i:m,0),allHi=()=>[0,1,2,3].every(i=>affI(i)>=AFF[2]);
+const affI=i=>((S.p2&&S.p2.snap&&S.p2.i>=3)?S.p2.snap:(S.aff||[0,0,0,0]))[i]||0,addA=(i,n)=>{S.aff=S.aff||[0,0,0,0];S.aff[i]=Math.max(0,S.aff[i]+n);addE(i,n)},addE=(i,n)=>{S.affE=S.affE||[0,0,0,0];S.affE[i]=Math.max(0,S.affE[i]+n)},affP=i=>{const s2=p2();s2.tb=s2.tb||[0,1,2,3].map(()=>Math.random());return((S.affE||[])[i]||0)+s2.tb[i]*.5};
+const lowI=()=>[0,1,2,3].reduce((m,i)=>affP(i)<affP(m)?i:m,0),hiI=()=>[0,1,2,3].reduce((m,i)=>affP(i)>affP(m)?i:m,0),allHi=()=>[0,1,2,3].every(i=>affI(i)>=AFF[2]);
 function p2Choice(q,opts){asking=true;modal(`<p class="small rsk">📖 ${PT('tab')}</p><h2>${q}</h2><div class="p2o">${opts.map((o,i)=>`<button data-o="${i}" class="${o.hid?'hid':''}">${o.t}</button>`).join('')}</div>`);
  document.querySelectorAll('.p2o button').forEach(b=>b.onclick=()=>{close();asking=false;snd('tap');opts[+b.dataset.o].f()})}
 function p2Next(img,lines,last){const s=p2();s.i++;S.st.p2=(S.st.p2||0)+1;save();asking=true;snd('unlock');
@@ -718,7 +718,7 @@ function celebrate2(){if(asking)return;const c=chinNow();S.st.done=(S.st.done||0
 const FEEDS=[20,40,80,120],AFF=[0,40,120,240];let FEED=20;let AFFN=[];
 const affOf=()=>((S.aff||[0,0,0,0])[S.ev%4]),affLv=()=>AFF.filter(a=>affOf()>=a).length-1;
 $('feed').onclick=()=>{FEED=FEEDS[affLv()];if(S.coins<FEED){toast(t('feedNo'));return}
- const lv0=affLv();S.coins-=FEED;S.aff=S.aff||[0,0,0,0];S.aff[S.ev%4]+=10;S.st.feeds=(S.st.feeds||0)+1;const lv=affLv();
+ const lv0=affLv();S.coins-=FEED;S.aff=S.aff||[0,0,0,0];S.aff[S.ev%4]+=10;addE(S.ev%4,10);S.st.feeds=(S.st.feeds||0)+1;const lv=affLv();
  say(voice().feed[lv],2600);snd('feed');const r=$('room').getBoundingClientRect();fire(r.left+r.width/2,r.top+r.height*.45,false,['#ff5c7a','#ff9db5','#ffc2d1','#fff']);
  if(lv>lv0){setTimeout(()=>{snd('unlock');toast(t('affUp',{name:chinNow().name,a:AFFN[lv]}))},500);setTimeout(()=>diaryNew(lv),2200);log(t('logAff',{name:chinNow().name,a:AFFN[lv]}))}
  save();drawGen();room()};
