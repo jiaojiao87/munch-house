@@ -282,7 +282,7 @@ function deco(id,n,m,band,part){const R=[];let fi=0;
  const sh=shopDeco(c,band);R.push(sh.room);o.push(sh.head);
  return part==='room'?R.join(''):part==='head'?o.join(''):R.join('')+o.join('')}
 /* chinchilla: c = coat, mood normal | sad | ask */
-function chin(c,mood,band,mid){SB=band||FULLB;const s=spr(),i=Math.max(0,CHINS.indexOf(c)),f=`cs_${CSN[i]}_${MI[mood]??0}.png`,bg=`rb_${curSet().id}.jpg`;
+function chin(c,mood,band,mid){SB=band||FULLB;const s=spr(),i=Math.max(0,CHINS.indexOf(c)),f=(mood||'normal')==='normal'?`cs_${CSN[i]}_n${Math.max(0,AFF.filter(x=>((S&&S.aff||[])[i]||0)>=x).length-1)}.png`:`cs_${CSN[i]}_${MI[mood]??0}.png`,bg=`rb_${curSet().id}.jpg`;
  return `<image href="${bg}" xlink:href="${bg}" x="-40" y="-20" width="470" height="340" preserveAspectRatio="xMidYMid slice"/>${mid||''}<g class="${mood==='ask'?'bob':''}"><image href="${f}" xlink:href="${f}" x="${s.x.toFixed(1)}" y="${s.y.toFixed(1)}" width="${s.w.toFixed(1)}" height="${s.h.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/></g>`}
 const SADF='';
 let mood='normal';
@@ -736,7 +736,7 @@ function renderAll(){document.body.dataset.s=curSet().id;applyBg();drawInc();dra
 /* preload pictures so cutscenes and poses appear without waiting */
 const PRE0=['op1.jpg','op2.jpg','op3.jpg','op4.jpg','st1.jpg'];
 function preload(list,gap){let i=0;const nx=()=>{if(i>=list.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(nx,gap||0);im.src=list[i++]};nx()}
-function preloadAll(){const c=[...CSN.flatMap(n=>[0,1,2,3].map(i=>`cs_${n}_${i}.png`)),...['winter','sakura','summer','autumn'].map(x=>`rb_${x}.jpg`)];
+function preloadAll(){const c=[...CSN.flatMap(n=>[0,1,2,3].flatMap(i=>[`cs_${n}_${i}.png`,`cs_${n}_n${i}.png`])),...['winter','sakura','summer','autumn'].map(x=>`rb_${x}.jpg`)];
  preload([...PRE0,...c]);setTimeout(()=>preload(['st2.jpg','dj1.jpg','st3.jpg','st4.jpg','dj2.jpg','st5.jpg','st6.jpg','dj3.jpg','st7.jpg','dj4.jpg','st8.jpg','st9.jpg'],150),2500)}
 function start(d){S=(d&&d.board)?d:(load()||fresh());preloadAll();if((S.v||0)<2)S=fresh();if(S.board.length!==COLS*ROWS){const it=S.board.filter(x=>x>0).sort((a,b)=>b-a).slice(0,COLS*ROWS-4);S.board=Array(COLS*ROWS).fill(0);it.forEach((x,i)=>S.board[i]=x)}if(S.nextInc===undefined)planInc();applyLang();renderAll();
  setInterval(()=>{tickEnergy();drawGen();incTick();if(S.nextRS===undefined)S.nextRS=(S.st.play||0)+25;if(started&&!asking&&!cutOn&&!drag&&!tutOn()&&!$('modal').innerHTML){const hint=(k,el)=>{S[k]=1;save();say(t(k),5000);const e=$(el);e.classList.add('pulse');setTimeout(()=>e.classList.remove('pulse'),7000)};
