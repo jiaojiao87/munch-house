@@ -34,6 +34,7 @@ h1{font:400 26px/1 "ZCOOL KuaiLe",system-ui,sans-serif;margin:0;display:flex;jus
 .ico{width:46px;min-height:0;padding:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;color:#2b2620}.ico>span,.ico>img{width:36px;height:36px;border-radius:50%;background:#fffaf0e6;box-shadow:0 2px 0 #0002;display:grid;place-items:center;font-size:18px;object-fit:contain;padding:5px;box-sizing:border-box}.ico i{font-style:normal;font-size:10px;font-weight:700;line-height:1.2;background:#fffaf0d9;border-radius:6px;padding:0 4px;white-space:nowrap;max-width:60px;overflow:hidden;text-overflow:ellipsis}.ico.pulse>span,.ico.pulse>img{animation:pl 1.1s infinite}.ico.pulse{animation:none}
 @media(max-height:760px){.ico>span,.ico>img{width:32px;height:32px;font-size:16px}.side{top:42px;gap:3px}}
 .ev{cursor:pointer}
+.xbtn{position:sticky;top:0;float:right;z-index:4;width:34px;height:34px;min-height:34px;padding:0;margin:-8px -8px 4px 8px;border-radius:50%;background:#fff;color:#e2557a;font-size:17px;font-weight:800;line-height:34px;box-shadow:0 2px 0 #f1dcc0,0 0 0 2px #f7bccb}.xbtn:active{transform:scale(.92)}
 .godw{background:#fff4d6;border:2px dashed #f2b84b;border-radius:14px;padding:8px 10px;margin:10px 0}.godw button{width:100%;font-weight:700}.godw p{margin:6px 0 0}
 .ic{width:1.35em;height:1.35em;vertical-align:-.32em;object-fit:contain;margin-right:3px}img.ai{width:40px;height:40px;object-fit:contain}.ub{width:26px;height:26px;object-fit:contain;vertical-align:middle}.ord .swp img{width:100%;height:100%;object-fit:contain;display:block;flex:none}.hand img{width:48px;height:48px;display:block}.hrt .ic{width:26px;height:26px}img.ebig{display:block;width:76px;height:76px;margin:4px auto 0}
 #advInfo .pz img{width:17px;height:17px;vertical-align:middle;filter:grayscale(1) brightness(1.5);opacity:.5}#advInfo .pz img.on{filter:none;opacity:1}.sorder .so .ic{width:16px;height:16px;margin:0;vertical-align:-3px}
@@ -388,10 +389,10 @@ $('gen').onclick=()=>{const empty=S.board.map((l,i)=>l?-1:i).filter(i=>i>=0);
 
 const EBUY=[80,30];
 function eShop(vol){if(asking||cutOn||$('modal').innerHTML)return;if(!vol){S.st.eWall=(S.st.eWall||0)+1;save();tele('ewall')}const k=wxOn('winter')?2.5:1,left=Math.max(0,Math.ceil((EREGEN*k-(Date.now()-S.eTime))/1000)),full=Math.ceil((EM()-S.energy)*k);
- modal(`<img class="ebig" src="ic_energy.png" alt=""><h2 class="rib">${t(vol?'eT2':'eT')}</h2><p>${t('eP',{s:Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),m:full})}</p><div class="eopt"><button id="eCoin" ${S.coins<EBUY[0]?'disabled':''}><b>+${EBUY[1]} ${IC('energy')}</b><span><img class="ui" src="u_coin.png" alt="">${EBUY[0]}</span></button><button id="eIap" class="go"><b>+100 ${IC('energy')}</b><span>${t('eIapP')}</span><small>${t('eIapTag')}</small></button></div><div class="row2"><button id="cx">${t('eWait')}</button></div>`);
+ modal(`<img class="ebig" src="ic_energy.png" alt=""><h2 class="rib">${t(vol?'eT2':'eT')}</h2><p>${t('eP',{s:Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),m:full})}</p><div class="eopt"><button id="eCoin" ${S.coins<EBUY[0]?'disabled':''}><b>+${EBUY[1]} ${IC('energy')}</b><span><img class="ui" src="u_coin.png" alt="">${EBUY[0]}</span></button><button id="eIap" class="go"><b>+100 ${IC('energy')}</b><span>${t('eIapP')}</span><small>${t('eIapTag')}</small></button></div><div class="row2"><button class="xbtn" id="cx" aria-label="${t('close')}">✕</button></div>`);
  $('cx').onclick=close;
  $('eCoin').onclick=()=>{if(S.coins<EBUY[0])return;S.coins-=EBUY[0];S.energy+=EBUY[1];S.st.eBuy=(S.st.eBuy||0)+1;tele('ebuy');snd('coin');log(t('logEBuy',{n:EBUY[1]}));save();close();drawGen()};
- $('eIap').onclick=()=>{S.st.iap=(S.st.iap||0)+1;tele('iap');log(t('logIap'));save();snd('tap');modal(`<h2 class="rib">${t('iapT')}</h2><p>${t('iapP')}</p><div class="row2"><button class="go" id="cx">${t('close')}</button></div>`);$('cx').onclick=close}}
+ $('eIap').onclick=()=>{S.st.iap=(S.st.iap||0)+1;tele('iap');log(t('logIap'));save();snd('tap');modal(`<h2 class="rib">${t('iapT')}</h2><p>${t('iapP')}</p><div class="row2"><button class="xbtn" id="cx" aria-label="${t('close')}">✕</button></div>`);$('cx').onclick=close}}
 /* orders */
 const OQ={2:[3,4],3:[2,3],4:[1,2],5:[1,2],6:[1,1],7:[1,1]},mkQ=l=>{const r=OQ[l]||[1,1];return r[0]+Math.floor(Math.random()*(r[1]-r[0]+1))},qOf=k=>{S.oq=S.oq||[];const o=S.oq[k];if(!o||o.l!==S.orders[k])S.oq[k]={l:S.orders[k],q:mkQ(S.orders[k])};return S.oq[k].q},oRew=k=>REWARD[S.orders[k]]*qOf(k),swapCost=k=>Math.max(10,Math.round(oRew(k)*.6)),cntL=l=>S.board.filter(x=>x===l).length,canDel=()=>S.orders.some((l,k)=>cntL(l)>=qOf(k));
 function drawOrders(){
@@ -487,8 +488,8 @@ $('storyBtn').onclick=()=>{snd('tap');if(storyTab!=='side')storyTab='main';const
   body+=`<h3 class="ph">${t('ph2')}</h3>`+(S.story<4?`<p class="lock">🔒 ${t('ph2Lock')}</p>`:PT('t').map((x,i)=>`<h3 class="${i<s2.i?'':'lock'}">${i<s2.i?x:t('stLock')}</h3>`).join('')+`<h3>🏅 ${fm(PT('eAll'),{n:(s2.ends||[]).length})}</h3>`+PT('eN').map((x,i)=>(s2.ends||[]).includes(i)?`<p>🏅 ${fm(x,v2)}</p>`:`<p class="lock">🔒 ？？？</p>`).join('')+`<p class="small">${PT('eHint')}</p>`+(s2.fin?`<div class="row2"><button id="rp2">${PT('replay2')}</button></div>`:''))}
  else{const seen=S.rsAll||[],il=S.illu||[];body=`<h3>🎨 ${t('sideIllu',{n:ILLALL.filter(x=>il.includes(x)).length,m:ILLALL.length})}</h3><div class="shopg pic">${ILLALL.map(x=>il.includes(x)?`<div class="si" data-il="${x}">${illH(x)}</div>`:`<div class="si lock"><b>?</b></div>`).join('')}</div><h3>📖 ${t('sideRS',{n:seen.length,m:RSDEF.length})}</h3>`+L.rs.map((r,i)=>seen.includes(i)?`<p>📖 ${fm(r.t,{name:''})}</p>`:`<p class="lock">🔒 ？？？</p>`).join('')+`<h3 class="ph">${t('stDiary')}</h3>`+CHINS.map((c,i)=>{const a=(S.aff||[])[i]||0,lv=AFF.filter(x=>a>=x).length-1;
    return`<h3>${c.name}</h3>`+L.diary[i].map((d,k)=>lv>=k+1?`<p>📖 ${d}</p>`:`<p class="lock">🔒 ${t('dLock',{a:AFFN[k+1]})}</p>`).join('')}).join('')}
- modal(`<h2>${t('story')}</h2><div class="seg"><button id="sm" class="${main?'on':''}">${t('stMain')}</button><button id="ss" class="${main?'':'on'}">${t('stSide')}</button></div><div class="chap">${body}</div><div class="row2"><button class="go" id="cx">${t('close')}</button></div>`);
- $('cx').onclick=close;$('sm').onclick=()=>{storyTab='main';$('storyBtn').onclick()};$('ss').onclick=()=>{storyTab='side';$('storyBtn').onclick()};if($('rp2'))$('rp2').onclick=()=>{S.p2={i:0,jeal:0,fin:false,last:-1,ends:s2.ends||[]};save();close();drawAdv()};document.querySelectorAll('.rp').forEach(b=>b.onclick=()=>{close();cutscene(chapShots(+b.dataset.k,b.dataset.p))});document.querySelectorAll('[data-il]').forEach(im=>im.onclick=()=>{modal(`<div class="card rsi">${illH(im.dataset.il)}</div><div class="row2"><button class="go" id="cx">${t('close')}</button></div>`);$('cx').onclick=()=>{storyTab='side';$('storyBtn').onclick()}})};
+ modal(`<h2>${t('story')}</h2><div class="seg"><button id="sm" class="${main?'on':''}">${t('stMain')}</button><button id="ss" class="${main?'':'on'}">${t('stSide')}</button></div><div class="chap">${body}</div><div class="row2"><button class="xbtn" id="cx" aria-label="${t('close')}">✕</button></div>`);
+ $('cx').onclick=close;$('sm').onclick=()=>{storyTab='main';$('storyBtn').onclick()};$('ss').onclick=()=>{storyTab='side';$('storyBtn').onclick()};if($('rp2'))$('rp2').onclick=()=>{S.p2={i:0,jeal:0,fin:false,last:-1,ends:s2.ends||[]};save();close();drawAdv()};document.querySelectorAll('.rp').forEach(b=>b.onclick=()=>{close();cutscene(chapShots(+b.dataset.k,b.dataset.p))});document.querySelectorAll('[data-il]').forEach(im=>im.onclick=()=>{modal(`<div class="card rsi">${illH(im.dataset.il)}</div><div class="row2"><button class="xbtn" id="cx" aria-label="${t('close')}">✕</button></div>`);$('cx').onclick=()=>{storyTab='side';$('storyBtn').onclick()}})};
 
 /* ===== surprise events: 1-2 per event ===== */
 function planInc(){S.nextInc=(S.st.play||0)+60+Math.random()*40;if(!S.incTypes||S.incTypes.length>=4)S.incTypes=[]}
@@ -584,14 +585,14 @@ function p2End(){const s=p2(),e=p2Ending(),v=nmv(),nm=fm(PT('eN')[e],v);s.fin=tr
 {let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<400&&!e.target.closest('input,textarea,button'))e.preventDefault();lt=n},{passive:false});
  ['gesturestart','gesturechange','dblclick'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})}
-$('book').onclick=()=>{snd('tap');modal(`<h2>📖 ${t('book')}</h2><p class="small">${t('bookP')}</p><div class="chain">${[1,2,3,4,5,6,7].map(l=>`<span>${icon(l)}${NAMES[l]}</span>`).join('<b>→</b>')}</div><div class="row2"><button class="go" id="cx">${t('close')}</button></div>`);$('cx').onclick=close};
+$('book').onclick=()=>{snd('tap');modal(`<h2>📖 ${t('book')}</h2><p class="small">${t('bookP')}</p><div class="chain">${[1,2,3,4,5,6,7].map(l=>`<span>${icon(l)}${NAMES[l]}</span>`).join('<b>→</b>')}</div><div class="row2"><button class="xbtn" id="cx" aria-label="${t('close')}">✕</button></div>`);$('cx').onclick=close};
 /* ===== coin shop: accessories, furniture, backgrounds ===== */
 const ACC=[['crown','top',200],['bowpink','side',60],['star','side',60],['collar','neck',80],['glasses','eye',100],['bowtie','neck',80],['chef','top',120],['scarf','neck',100],['daisy','top',120],['pirate','top',150],['bunny','top',120],['berry','top',150]].map(([id,t,p])=>({id,t,p}));
 const FUR=[['chair','f',150],['wheel','f',200],['hammock','w',180],['rug','f',100],['frame','w',120],['plant','f',80],['lamp','f',120],['shelf','f',160],['garland','w',100],['cloud','f',140],['swing','w',180],['sofa','f',250]].map(([id,t,p])=>({id,t,p}));
 const cimg=id=>id.startsWith('p_')?id+'.jpg':'c_'+id+'.jpg',GACHA=50,DUP=15,CARDS=[['grey_eat','N'],['black_sleep','N'],['white_drink','N'],['p_01','N'],['p_02','N'],['p_05','N'],['grey_peek','R'],['black_ask','R'],['p_03','R'],['p_04','R'],['p_08','R'],['p_09','R'],['p_10','R'],['mosaic_heart','SR'],['p_06','SR'],['p_07','SR']].map(([id,r])=>({id,r}));
 function draw(){if(S.coins<GACHA){toast(t('feedNo'));snd('no');return}S.coins-=GACHA;S.st.draws=(S.st.draws||0)+1;const x=Math.random(),r=x<.1?'SR':x<.4?'R':'N',pool=CARDS.filter(c=>c.r===r),c=pick(pool);
  S.pics=S.pics||[];const isNew=!S.pics.includes(c.id);if(isNew)S.pics.push(c.id);else S.coins+=DUP;save();drawGen();snd(r==='SR'?'fanfare':'unlock');
- modal(`<div class="card ${r}"><img src="${cimg(c.id)}" alt=""><span class="rar">${r}</span></div><h2>${isNew?'✨ NEW!':''} ${L.shop.pic.got}</h2><p class="small">${isNew?fm(L.shop.pic.prog,{n:S.pics.filter(x=>CARDS.some(c=>c.id===x)).length,m:CARDS.length}):fm(L.shop.pic.dup,{n:DUP})}</p><div class="row2"><button id="again">${L.shop.pic.draw} · <img class="ui" src="u_coin.png" alt="">${GACHA}</button><button class="go" id="cx">${t('close')}</button></div>`);
+ modal(`<div class="card ${r}"><img src="${cimg(c.id)}" alt=""><span class="rar">${r}</span></div><h2>${isNew?'✨ NEW!':''} ${L.shop.pic.got}</h2><p class="small">${isNew?fm(L.shop.pic.prog,{n:S.pics.filter(x=>CARDS.some(c=>c.id===x)).length,m:CARDS.length}):fm(L.shop.pic.dup,{n:DUP})}</p><div class="row2"><button id="again">${L.shop.pic.draw} · <img class="ui" src="u_coin.png" alt="">${GACHA}</button><button class="xbtn" id="cx" aria-label="${t('close')}">✕</button></div>`);
  $('cx').onclick=()=>{shopTab='pic';$('shopBtn').onclick()};$('again').onclick=draw}
 const BGS=[['night',200],['sea',200],['rain',200],['sweets',250],['forest',200],['snow',250]].map(([id,p])=>({id,p}));
 function applyBg(){if(S&&S.bgOn)document.body.style.setProperty('--bgimg',`url(bgx_${S.bgOn}.jpg)`);else document.body.style.removeProperty('--bgimg')}
@@ -649,7 +650,7 @@ $('setBtn').onclick=()=>{snd('tap');const tg=(id,on)=>`<button class="tg ${on?'o
  <div class="acard"><b>${IC('lang')}${t('lang')}</b><div class="langs" id="langs3"></div></div>
  <div class="agrid"><button class="acard" data-st="data"><img class="ai" src="ic_data.png" alt=""><b>${t('setData')}</b><small>${t('setDataP')}</small></button><button class="acard" data-st="about"><img class="ai" src="ic_about.png" alt=""><b>${t('about')}</b><small>${t('setAboutP')}</small></button></div>
  ${TELE.url?`<div class="acard"><div class="srow"><b>${IC('upload')}${t('teleT')}</b>${tg('tgT',!S.noTele)}</div><p class="small">${t('teleOn')}</p></div>`:''}
- <div class="row2"><button class="go" id="cx">${t('close')}</button></div>`);
+ <div class="row2"><button class="xbtn" id="cx" aria-label="${t('close')}">✕</button></div>`);
  $('cx').onclick=close;langBtns('langs3',()=>$('setBtn').onclick());
  $('tgS').onclick=()=>{SET.sfx=SET.sfx?0:1;muted=!SET.sfx;try{localStorage.setItem('chinMute',muted?'1':'0')}catch(e){}setSave();snd('tap');$('setBtn').onclick()};
  $('tgB').onclick=()=>{SET.bgm=SET.bgm?0:1;setSave();bgmStart();snd('tap');$('setBtn').onclick()};
@@ -670,7 +671,7 @@ $('actBtn').onclick=()=>{snd('tap');const set=curSet(),n=unlocked(),coin=`<img c
   <button class="acard" data-a="book"><img class="ai" src="ic_book.png" alt=""><b>${t('actBook')}</b><small>${t('actBookP')}</small></button>
  </div>
  <div class="acard"><div class="ah"><b>${IC('inc')}${t('actInc')}</b><span class="small">${S.inc?t('actIncOn'):t('actIncN',{s:nx})}</span></div><p class="small">${t('actIncP')}</p></div>
- <div class="row2"><button class="go" id="cx">${t('close')}</button></div>`);
+ <div class="row2"><button class="xbtn" id="cx" aria-label="${t('close')}">✕</button></div>`);
  $('cx').onclick=close;
  $('modal').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;close();if(a==='shop'){shopTab='acc';$('shopBtn').onclick()}else if(a==='pic'){shopTab='pic';$('shopBtn').onclick()}else if(a==='en')eShop(true);else $('book').onclick()})};
 document.querySelector('.ev').addEventListener('click',e=>{if(e.target.closest('#advInfo'))return;$('actBtn').onclick()});
@@ -679,8 +680,8 @@ $('shopBtn').onclick=()=>{snd('tap');const T=L.shop,own=S.own||[],list=shopTab==
  const img=x=>shopTab==='bg'?`bgx_${x.id}.jpg`:`${shopTab}_${x.id}.png`,coin=`<img class="ui" src="u_coin.png" alt="">`;
  modal(`<h2>🛍️ ${T.t}</h2><div class="seg">${['acc','fur','bg','pic'].map(k=>`<button data-tb="${k}" class="${shopTab===k?'on':''}">${T.tabs[k]}</button>`).join('')}</div><p class="small">${T.note[shopTab]}</p>${shopTab==='pic'?`<div class="row2"><button class="go" id="drawB">📷 ${T.pic.draw} · ${coin}${GACHA}</button></div><p class="small">${fm(T.pic.prog,{n:(S.pics||[]).filter(x=>CARDS.some(c=>c.id===x)).length,m:CARDS.length})}</p><div class="shopg pic">${CARDS.map(c=>(S.pics||[]).includes(c.id)?`<div class="si"><img src="${cimg(c.id)}" alt="" data-ph="${c.id}"><b>${c.r}</b></div>`:`<div class="si lock"><b>?</b></div>`).join('')}</div>`:''}
  <div class="shopg ${shopTab}">${list.map(x=>{const o=own.includes(x.id),u=on(x);return`<div class="si ${u?'on':''}"><img src="${img(x)}" alt=""><b>${T.n[x.id]}</b>${o?`<button data-u="${x.id}" class="${u?'':'go'}">${u?T.off:T.use}</button>`:`<button data-b="${x.id}">${coin}${x.p}</button>`}</div>`}).join('')}</div>
- <div class="row2"><button class="go" id="cx">${t('close')}</button></div>`);
- $('cx').onclick=close;if($('drawB'))$('drawB').onclick=draw;document.querySelectorAll('[data-ph]').forEach(im=>im.onclick=()=>{modal(`<div class="card"><img src="${cimg(im.dataset.ph)}" alt=""></div><div class="row2"><button class="go" id="cx">${t('close')}</button></div>`);$('cx').onclick=()=>{shopTab='pic';$('shopBtn').onclick()}});
+ <div class="row2"><button class="xbtn" id="cx" aria-label="${t('close')}">✕</button></div>`);
+ $('cx').onclick=close;if($('drawB'))$('drawB').onclick=draw;document.querySelectorAll('[data-ph]').forEach(im=>im.onclick=()=>{modal(`<div class="card"><img src="${cimg(im.dataset.ph)}" alt=""></div><div class="row2"><button class="xbtn" id="cx" aria-label="${t('close')}">✕</button></div>`);$('cx').onclick=()=>{shopTab='pic';$('shopBtn').onclick()}});
  document.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.tb;$('shopBtn').onclick()});
  const use=id=>{if(shopTab==='acc'){S.accOn=S.accOn||{};const k=hostI();S.accOn[k]=S.accOn[k]===id?null:id}
   else if(shopTab==='fur'){const f=FUR.find(x=>x.id===id),key=f.t==='w'?'furW':'furF';S[key]=S[key]===id?null:id}
@@ -690,7 +691,7 @@ $('shopBtn').onclick=()=>{snd('tap');const T=L.shop,own=S.own||[],list=shopTab==
   S.coins-=x.p;S.own=[...own,x.id];S.st.shop=(S.st.shop||0)+x.p;log(fm(T.log,{n:T.n[x.id]}));toast(fm(T.got,{n:T.n[x.id]}));snd('unlock');drawGen();use(x.id)})};
 
 /* modals */
-function modal(h){$('modal').innerHTML=`<div class="modal"><div class="box">${h}</div></div>`}
+function modal(h){$('modal').innerHTML=`<div class="modal"><div class="box">${h}</div></div>`;const b=$('modal').querySelector('.box'),x=b.querySelector('.xbtn');if(x){b.prepend(x);b.querySelectorAll('.row2').forEach(r=>{if(!r.children.length)r.remove()})}}
 function close(){$('modal').innerHTML=''}
 function buy3(again){if(S.coins<SLOT3){toast(t('feedNo'));snd('no');return}S.coins-=SLOT3;S.slot3=1;S.st.slot3=1;log(t('logBuy3'));snd('unlock');save();drawGen();again()}
 document.addEventListener('click',e=>{const b=e.target.closest('.buy3');if(!b)return;const inCab=!!document.querySelector('.slots .slot.full button[data-id]')||!asking;buy3(()=>{if(asking){close();endEvent2Keep&&endEvent2Keep()}else $('cabBtn').onclick()})});
@@ -700,7 +701,7 @@ $('cabBtn').onclick=()=>{
   if(i>=cabCap())return `<div class="slot">🔒<span>${t('paid')}</span><button class="buy3">${t('buy3',{n:SLOT3})}</button></div>`;
   if(!c)return `<div class="slot"><span class="small">${t('empty')}</span></div>`;
   const on=S.show===c.id;return `<div class="slot full"><b>${setName(c.id)}</b><span class="small">${t('pieces',{n:c.n})}</span><button data-id="${c.id}" class="${on?'':'go'}">${on?t('hide'):t('place')}</button></div>`}).join('');
- modal(`<h2>${t('cab')}</h2><p class="small">${t('cabP')}</p><div class="slots">${slots}</div><div class="row2"><button id="cx">${t('close')}</button></div>`);
+ modal(`<h2>${t('cab')}</h2><p class="small">${t('cabP')}</p><div class="slots">${slots}</div><div class="row2"><button class="xbtn" id="cx" aria-label="${t('close')}">✕</button></div>`);
  $('cx').onclick=close;
  document.querySelectorAll('.slot button').forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(S.show===id)S.show=null;else{S.show=id;S.st.swaps++;log(t('logSwap',{set:setName(id)}))}save();room();$('cabBtn').onclick()})};
 /* ===== data panel: real record of this device + 100 simulated players ===== */
@@ -749,7 +750,7 @@ function dataHTML(){const demo=dataMode==='demo',P=demo?demoPlayers():[myPlayer(
  <h3>${L.counts} <span class="small">${demo?L.per:L.me}</span></h3><table>${cnt}</table>
  ${demo?'':`<h3>${L.logT}</h3><div class="log">${S.log.map(x=>`<div>${x.replace(/</g,'&lt;')}</div>`).join('')||L.noLog}</div>`}
  <div class="row2"><button id="csv">${L.csv}</button><button id="about2">${L.about}</button></div>
- <div class="row2"><button id="skip">${L.skip}</button><button id="rst">${L.reset}</button><button class="go" id="cx">${L.close}</button></div>`}
+ <div class="row2"><button id="skip">${L.skip}</button><button id="rst">${L.reset}</button><button class="xbtn" id="cx" aria-label="${t('close')}">✕</button></div>`}
 function exportCSV(){const demo=dataMode==='demo',P=demo?demoPlayers():[myPlayer()];
  const H=['player','ab_group','hay_picked','merges','orders_delivered','orders_offered','events_started','events_joined','events_cleared','cabinet_asked','cabinet_kept','plead_shown','plead_saved','feeds','items_sold','idle_questions','cabinet_swaps','rush_seen','rush_done','visitor_seen','visitor_trades','mess_cleaned','story_chapters','little_stories','play_sec','d1_sec','d2_sec','d3_sec','d4_sec','d5_sec','d6_sec','d7_sec'];
  const rows=P.map(p=>[p.id,p.ab,p.gens,p.merges,p.orders,p.offered,p.evStarted,p.evJoined,p.done,p.asked,p.kept,p.plead,p.saved,p.feeds,p.sold,p.idle,p.swaps,p.rushSeen,p.rushOk,p.visSeen,p.visOk,p.mess,p.story,p.rs,p.play,...p.d].join(','));
@@ -833,7 +834,7 @@ function hand(on){document.querySelectorAll('.hand').forEach(h=>h.remove());if(!
  const a=$('board').children[B[0]].getBoundingClientRect(),b=$('board').children[B[1]].getBoundingClientRect(),h=document.createElement('div');h.className='hand';h.innerHTML='<img src="ic_paw.png" alt="">';
  h.style.left=(a.left+a.width/2-18)+'px';h.style.top=(a.top+a.height/2-44)+'px';h.style.setProperty('--dx',(b.left-a.left)+'px');h.style.setProperty('--dy',(b.top-a.top)+'px');document.body.append(h)}
 const tutOn=()=>S.tut!==undefined&&S.tut<4;
-$('aboutBtn').onclick=()=>{$('start').style.zIndex=4;modal(`<div class="about">${L.aboutHtml}</div><div class="row2"><button class="go" id="cx">${t('close')}</button></div>`);$('cx').onclick=()=>{close();$('start').style.zIndex=''}};
+$('aboutBtn').onclick=()=>{$('start').style.zIndex=4;modal(`<div class="about">${L.aboutHtml}</div><div class="row2"><button class="xbtn" id="cx" aria-label="${t('close')}">✕</button></div>`);$('cx').onclick=()=>{close();$('start').style.zIndex=''}};
 function celebrate(){later(celebrate2)}
 function celebrate2(){if(asking)return;const c=chinNow();S.st.done=(S.st.done||0)+1;log(t('logDone',{set:curSet().name}));save();
  modal(`<div class="sad"><svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice">${chin(c,'yay')}${deco(curSet().id,unlocked(),'yay')}</svg></div><h2 style="margin-top:12px">${t('yayT')}</h2><p>${voice().yay}</p><div class="row2"><button class="go" id="cx">${t('yayB')}</button></div>`);
