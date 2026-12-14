@@ -217,6 +217,32 @@ body[data-s=autumn]{--bg:#f8e2c6;--bgimg:url(bg_autumn.jpg)}
 @media(prefers-reduced-motion:reduce){.c[class*=sp] img,.c.spD::before{animation:none}}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#fffaf0;color:#3a2a1a;border:2px solid #f2b84b;box-shadow:0 4px 14px #0003;padding:7px 16px;border-radius:99px;font-size:14px;font-weight:700;z-index:9;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;animation:tin .18s ease-out;pointer-events:none}@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}}
 </style>
+<script>
+/* compatibility: older browsers (WeChat / older iOS) + image mirror when GitHub Pages is slow or blocked */
+(function(){
+ var S=window.CSS&&CSS.supports?function(p,v){try{return CSS.supports(p,v)}catch(e){return false}}:function(){return false};
+ var st=document.querySelectorAll('style'),fix=function(f){for(var i=0;i<st.length;i++)st[i].textContent=f(st[i].textContent)};
+ if(!S('color','light-dark(#000,#fff)'))fix(function(t){return t.replace(/light-dark\(([^,()]+),([^()]+)\)/g,'$1')});
+ if(!S('height','1svh'))fix(function(t){return t.replace(/(\d)svh/g,'$1vh')});
+ if(!S('width','1cqh'))fix(function(t){return t.replace(/26cqh/g,'56px').replace(/15cqh/g,'34px').replace(/12cqh/g,'26px')});
+ var MIR=['https://gcore.jsdelivr.net/gh/jiaojiao87/munch-house@main/','https://fastly.jsdelivr.net/gh/jiaojiao87/munch-house@main/','https://cdn.jsdelivr.net/gh/jiaojiao87/munch-house@main/'];
+ var XL='http://www.w3.org/1999/xlink',isRel=function(u){return !!u&&!/^(https?:|data:|blob:|#)/.test(u)};
+ var get=function(el){return el.tagName.toLowerCase()==='image'?(el.getAttribute('href')||el.getAttributeNS(XL,'href')):el.getAttribute('src')};
+ var put=function(el,u){if(el.tagName.toLowerCase()==='image'){el.setAttribute('href',u);el.setAttributeNS(XL,'xlink:href',u)}else el.setAttribute('src',u)};
+ var next=function(el){var o=el.getAttribute('data-o')||get(el);if(!isRel(o))return;var k=+(el.getAttribute('data-m')||0);if(k>=MIR.length)return;el.setAttribute('data-o',o);el.setAttribute('data-m',k+1);put(el,MIR[k]+o.replace(/^\.?\//,''))};
+ document.addEventListener('error',function(e){var el=e.target,tn=el&&el.tagName&&el.tagName.toLowerCase();if(tn==='img'||tn==='image')next(el)},true);
+ /* visible notice when the game script errors or the page arrives incomplete (slow networks / old browsers) */
+ var lg=(localStorage.getItem('chinLang')||navigator.language||'zh').slice(0,2),M={zh:['游戏脚本出错','页面没有完整加载（网络较慢）。请刷新，或换个网络 / 浏览器再打开。','请截图发给作者'],ja:['ゲームのスクリプトでエラー','ページが最後まで読み込めませんでした（通信が遅いかも）。再読み込みするか、別のネットワーク／ブラウザで開いてください。','スクリーンショットを作者に送ってください'],en:['Game script error','The page did not finish loading (slow network). Please reload, or try another network or browser.','Please send a screenshot to the author']},T=M[lg]||M[lg==='tw'?'zh':'en']||M.en;
+ var bar=function(t){if(document.getElementById('errbar'))return;var d=document.createElement('div');d.id='errbar';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#fff4d6;color:#5a3d12;border:2px solid #f2b84b;border-radius:12px;padding:8px 12px;font:13px/1.5 system-ui,sans-serif;box-shadow:0 4px 14px #0003';d.textContent='⚠️ '+t;d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)};
+ window.onerror=function(m,src,l,c){bar(T[0]+'：'+m+' ('+l+':'+c+')。'+T[2]+'。')};
+ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){if(!window.__ok)bar(T[1])},800)});
+ /* if the first test image is still not loaded after 6 s, send every image to the mirror from then on */
+ var useMir=false,sweep=function(root){if(!useMir||!root.querySelectorAll)return;var l=root.querySelectorAll('img,image');for(var i=0;i<l.length;i++){var el=l[i];if(!el.getAttribute('data-m')&&isRel(get(el))&&!(el.complete&&el.naturalWidth))next(el)}};
+ var pr=new Image(),ok=false;pr.onload=function(){ok=true};pr.src='u_coin.png?p='+Date.now();
+ setTimeout(function(){if(ok||location.protocol==='file:')return;useMir=true;window.__mirror=1;sweep(document);
+  new MutationObserver(function(ms){for(var i=0;i<ms.length;i++)for(var j=0;j<ms[i].addedNodes.length;j++){var n=ms[i].addedNodes[j];if(n.nodeType!==1)continue;var tn=n.tagName.toLowerCase();if((tn==='img'||tn==='image')&&!n.getAttribute('data-m')&&isRel(get(n)))next(n);else sweep(n)}}).observe(document.documentElement,{childList:true,subtree:true})},6000);
+})();
+</script>
 
 <div class="app">
   <div class="room"><div id="room"></div><div class="tag" id="tag"></div><div class="hud"><button class="coins en" id="energy"></button><span class="coins" id="coins"></span></div><div class="side sl"><button class="ico" id="actBtn"><img src="ic_act.png" alt=""><i data-t="act">活动</i></button><button class="ico" id="storyBtn"><img src="diary.png" alt=""><i data-t="story">故事</i></button></div><div class="side sr"><button class="ico" id="cabBtn"><img src="u_cab.png" alt=""><i data-t="cab">收藏柜</i></button><button class="ico" id="setBtn"><img src="ic_set.png" alt=""><i data-t="set">设置</i></button></div><button id="shopBtn" hidden></button><button id="dataBtn" hidden></button><button id="mute" hidden></button><button class="feed" id="feed"></button><button class="advf" id="adv" hidden></button><div class="bub" id="bub" hidden></div></div>
@@ -892,7 +918,7 @@ const PRE0=['op1.jpg','op2.jpg','op3.jpg','op4.jpg','st1.jpg'];
 function preload(list,gap){let i=0;const nx=()=>{if(i>=list.length)return;const im=new Image();im.onload=im.onerror=()=>setTimeout(nx,gap||0);im.src=list[i++]};nx()}
 function preloadAll(){const c=[...CSN.flatMap(n=>[0,1,2,3].flatMap(i=>[`cs_${n}_${i}.png`,`cs_${n}_n${i}.png`])),...['winter','sakura','summer','autumn'].map(x=>`rb_${x}.jpg`)];
  preload([...PRE0,...c]);setTimeout(()=>preload(['st2.jpg','dj1.jpg','st3.jpg','st4.jpg','dj2.jpg','st5.jpg','st6.jpg','dj3.jpg','st7.jpg','dj4.jpg','st8.jpg','st9.jpg'],150),2500)}
-function start(d){S=(d&&d.board)?d:(load()||fresh());preloadAll();if((S.v||0)<2)S=fresh();if(S.board.length!==COLS*ROWS){const it=S.board.filter(x=>x>0).sort((a,b)=>b-a).slice(0,COLS*ROWS-4);S.board=Array(COLS*ROWS).fill(0);it.forEach((x,i)=>S.board[i]=x)}if(S.nextInc===undefined)planInc();applyLang();renderAll();
+function start(d){S=(d&&d.board)?d:(load()||fresh());preloadAll();if((S.v||0)<2)S=fresh();if(S.board.length!==COLS*ROWS){const it=S.board.filter(x=>x>0).sort((a,b)=>b-a).slice(0,COLS*ROWS-4);S.board=Array(COLS*ROWS).fill(0);it.forEach((x,i)=>S.board[i]=x)}if(S.nextInc===undefined)planInc();applyLang();renderAll();window.__ok=1;
  setInterval(()=>{tickEnergy();drawGen();incTick();if(S.nextRS===undefined)S.nextRS=(S.st.play||0)+25;if(started&&!asking&&!cutOn&&!drag&&!tutOn()&&!$('modal').innerHTML){const hint=(k,el)=>{S[k]=1;save();say(t(k),5000);const e=$(el);e.classList.add('pulse');setTimeout(()=>e.classList.remove('pulse'),7000)};
  if(!S.hintShop&&(S.st.rs||0)>=2&&S.coins>=60)hint('hintShop','actBtn');
  else if(!S.hintSell&&S.coins<10&&(S.board.filter(x=>x>0).length>=18||S.energy<1)&&S.board.some(x=>x>0))hint('hintSell','sell');
