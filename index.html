@@ -458,15 +458,16 @@ function endEvent2(){const set=curSet(),n=unlocked(),nextSet={name:setName(SETS[
  <div class="row2"><button id="no">${t('no')}</button><button class="go" id="yes">${t('yes')}</button></div>`);
  const keepFn=()=>{const full=S.cab.length>=cabCap()&&!S.cab.some(c=>c.id===set.id);
   if(full){modal(`<h2>${t('fullT')}</h2><p>${t('fullP',{n:cabCap(),set:set.name})}</p><div class="slots">${S.cab.map((c,i)=>`<div class="slot full"><b>${setName(c.id)}</b><span class="small">${t('pieces',{n:c.n})}</span><button class="go" data-r="${i}">${t('replace')}</button></div>`).join('')}${S.slot3?'':`<div class="slot">🔒<span>${t('paid')}</span><button class="buy3">${t('buy3',{n:SLOT3})}</button></div>`}</div><div class="row2"><button id="no2">${t('noKeep')}</button></div>`);
-   $('no2').onclick=()=>{log(t('logFullSkip'));close();startNext()};
+   $('no2').onclick=()=>{if(!pled)return plead();log(t('logFullSkip'));close();startNext()};
    document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const old=S.cab.splice(+b.dataset.r,1)[0];log(t('logReplace',{set:set.name,old:setName(old.id)}));keep(set.id,n)});return}
   keep(set.id,n)};endEvent2Keep=keepFn;
  $('yes').onclick=keepFn;
- $('no').onclick=()=>{S.st.plead=(S.st.plead||0)+1;snd('sad');
+ let pled=false;const plead=()=>{pled=true;S.st.plead=(S.st.plead||0)+1;snd('sad');
   modal(`<div class="sad"><svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice">${chin(chinNow(),'sad')}${deco(set.id,n,'sad')}</svg></div><h2>${t('pleadT')}</h2><p>${fm(voice().plead,{n})}</p>
   <div class="row2"><button id="no3">${t('no3')}</button><button class="go" id="yes3">${t('yes3')}</button></div>`);
   $('yes3').onclick=()=>{S.st.saved=(S.st.saved||0)+1;log(t('logSaved'));keepFn()};
-  $('no3').onclick=()=>{log(t('logNoKeep',{set:set.name}));close();startNext()};}
+  $('no3').onclick=()=>{log(t('logNoKeep',{set:set.name}));close();startNext()};};
+ $('no').onclick=plead;
  }
 function keep(id,n){const o=S.cab.find(c=>c.id===id);S.cab=S.cab.filter(c=>c.id!==id);S.cab.push({id,n:Math.max(n,o?o.n:0)});S.st.kept++;log(t('logKeep',{set:setName(id)}));close();startNext()}
 function startNext(){asking=false;if(S.p2&&S.p2.i===3&&!S.p2.fin&&!S.p2.snap)S.p2.snap=(S.aff||[0,0,0,0]).slice();S.frag=0;S.fragM=0;S.nextRS=(S.st.play||0)+25;S.wx=null;document.querySelectorAll('.petal').forEach(x=>x.remove());S.ev++;S.pts=0;S.evStart=Date.now();setTimeout(()=>{tele('go');bgmSync()},0);if(S.ev<4){const g=Math.min(CHAPE,Math.max(0,EM()-S.energy));if(g){S.energy+=g;setTimeout(()=>toast('⚡ '+t('eChap',{n:g})),1600)}}S.show=null;S.st.evStarted++;S.orders=twoOrders();S.oq=[];S.st.offered=(S.st.offered||S.st.orders+2)+2;planInc();S.inc=null;save();renderAll();toast(t('newSeason',{set:curSet().name,name:chinNow().name}));setTimeout(playIntro,700)}
