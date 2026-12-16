@@ -11,8 +11,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="嚼嚼小屋">
 <meta name="theme-color" content="#ff5c7a">
-<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<link rel="preload" href="zcool.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* ZCOOL KuaiLe (SIL OFL 1.1), self-hosted subset of the characters this page uses: no Google Fonts request, so nothing blocks the scripts in China */
+@font-face{font-family:"ZCOOL KuaiLe";src:url(zcool.woff2) format("woff2");font-display:swap}
 /* VOICE occasion: a cosy casual mobile game
    IDEA a chinchilla's wooden cage-house with a hay merge board below it
    PICTURE the room scene with 麦麦 and the season's decorations, then the board
@@ -21,6 +23,8 @@
    LAYOUT one phone-width column: room, event bar, orders, board, buttons; centred on laptop */
 :root{color-scheme:light dark;--bg:light-dark(#cfe3c4,#1d2a22);--ink:light-dark(#2b2620,#f1ece2);--wood:light-dark(#e9c48a,#6d5232);--wood2:light-dark(#d4a865,#55402a);--cell:light-dark(#f7e6c4,#7d6140);--card:light-dark(#fffaf0,#2c3a30);--acc:#ff5c7a;--soft:light-dark(#6e665a,#b9b2a5)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* browsers without light-dark() (Safari < 17.5, older WeChat): a custom property holding it is invalid at use time, so set plain light colours */
+@supports not (color:light-dark(#000,#fff)){:root,:root[data-theme]{color-scheme:light;--bg:#cfe3c4;--ink:#2b2620;--wood:#e9c48a;--wood2:#d4a865;--cell:#f7e6c4;--card:#fffaf0;--soft:#6e665a}}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;touch-action:manipulation;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}img{-webkit-touch-callout:none;-webkit-user-drag:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif;overflow-x:clip}
@@ -701,7 +705,7 @@ $('setBtn').onclick=()=>{snd('tap');const tg=(id,on)=>`<button class="tg ${on?'o
  $('vB').oninput=e=>{SET.bv=e.target.value/100;setSave();bgmSync()};
  if($('tgT'))$('tgT').onclick=()=>{S.noTele=!S.noTele;if(S.noTele){teleQ=[];teleSave()}save();drawTele();snd('tap');$('setBtn').onclick()};
  $('modal').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{close();if(b.dataset.st==='data')$('dataBtn').onclick();else $('aboutBtn').onclick()})};
-const BUILD='2026-12-15';
+const BUILD='2026-12-16';
 function boardHeal(){const bd=$('board'),cs=bd.children;if(cs.length!==S.board.length)return drawBoard();let bad=0;
  S.board.forEach((l,i)=>{const c=cs[i],lv=c.querySelector('.lv'),want=l>0?String(l):l<0?'×'+(-l):'';if(l===0?c.querySelector('img'):(!lv||lv.textContent!==want)){c._l=undefined;bad++}});
  if(bad){drawBoard();S.st.heal=(S.st.heal||0)+1;tele('heal',{bad})}}
