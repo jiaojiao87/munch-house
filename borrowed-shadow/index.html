@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>借影</title>
+<meta name="claude:search" content="《借影》是一款浏览器里的光影解谜小游戏：你是一片走丢的影子，不能见光，但太阳听你的。左右拖动转动太阳，让房子、树、气球的影子移动相接，从一片影子走进另一片，回到孩子身边。画面是俯视的彩色小镇，光线随一天变化，共 20 关，可用手机或键鼠玩。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="description" content="你是一片走丢的影子。你不能见光，好在太阳听你的。">
+<meta name="theme-color" content="#6d6bc4">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="游戏画面：左右拖动转动太阳，点一下影子走过去"></canvas>
+
+<section id="title">
+  <p class="tag">你是一片走丢的影子。<br>你不能见光，好在太阳听你的。</p>
+  <button id="play" class="main">开始</button>
+  <button id="toMap" class="plain">选关</button>
+</section>
+
+<header id="hud" hidden>
+  <button id="back" aria-label="回到选关"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span class="gap"></span>
+  <button id="hint" aria-label="提示"><svg viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3M8.6 14.6A6 6 0 1 1 15.4 14.6c-.6.5-.9 1.2-.9 1.9h-5c0-.7-.3-1.4-.9-1.900z"/></svg></button>
+  <button id="redo" aria-label="重来"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.100M5 4v4h4"/></svg></button>
+  <button id="mute" aria-label="声音"><svg viewBox="0 0 24 24"><path d="M5 10v4h3l4 4V6L8 10zM16 9.500a4 4 0 0 1 0 5M18.500 7a8 8 0 0 1 0 10"/><path class="off" d="M4 4l16 16"/></svg></button>
+</header>
+
+<footer id="foot" hidden>
+  <h2 id="name"></h2>
+  <p id="line" aria-live="polite"></p>
+  <p id="meter"></p>
+</footer>
+
+<section id="done" hidden aria-live="polite">
+  <h2 id="doneName"></h2>
+  <p id="doneMem"></p>
+  <ul id="marks"></ul>
+  <div class="row"><button id="again" class="plain">再走一次</button><button id="next" class="main">下一站</button></div>
+</section>
+
+<section id="map" hidden>
+  <nav><button id="mapBack" aria-label="回到标题"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>回家的路</h1><button id="toBook" class="plain">回忆本</button></nav>
+  <div id="bands"></div>
+</section>
+
+<section id="book" hidden>
+  <nav><button id="bookBack" aria-label="回到选关"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>回忆本</h1><span id="bookCount"></span></nav>
+  <ol id="notes"></ol>
+</section>
+
+<section id="end" hidden>
+  <p id="endText"></p>
+  <button id="endBtn" class="plain">回到标题</button>
+</section>
+
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="draw.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
